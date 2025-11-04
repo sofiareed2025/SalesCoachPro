@@ -92,17 +92,36 @@ export type ScenarioSession = typeof scenarioSessions.$inferSelect;
 
 // NLP Objections - Common objections by industry
 export const objections = pgTable("objections", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: varchar("id").primaryKey(),
   industry: text("industry").notNull(),
   objection: text("objection").notNull(),
   category: text("category").notNull(), // "Price", "Timing", "Trust", "Need", "Authority"
-  suggestedResponses: text("suggested_responses").array(),
-  difficulty: text("difficulty").notNull(),
+  buyerMindset: text("buyer_mindset"),
+  
+  // Different response types from various sources
+  classicResponse: text("classic_response"),
+  modernResponse: text("modern_response"),
+  hybridResponse: text("hybrid_response"),
+  
+  // NLP specific data
+  nlpTechnique: text("nlp_technique"),
+  nlpResponse: text("nlp_response"),
+  
+  // Roleplay prompts
+  roleplayPrompt: text("roleplay_prompt"),
+  textRoleplayPrompt: text("text_roleplay_prompt"),
+  voiceRoleplayPrompt: text("voice_roleplay_prompt"),
+  
+  // Metadata
+  difficulty: integer("difficulty"), // 1-5 scale
+  emotionTone: text("emotion_tone"),
+  salesStage: text("sales_stage"), // "Prospecting", "Presentation", "Closing", etc.
+  tags: text("tags").array(),
+  
   createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const insertObjectionSchema = createInsertSchema(objections).omit({
-  id: true,
   createdAt: true,
 });
 
