@@ -1,0 +1,689 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
+const objectionData = [
+  {
+    id: 1,
+    objection: "We're happy with our current lender.",
+    response: "I understand. Can I show you a quick comparison that might save you money or time?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 2,
+    objection: "The rates are too high.",
+    response: "I hear you. Many clients find better options once we explore all available programs—may I show you?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 3,
+    objection: "I need to think about it.",
+    response: "Of course. What's your top concern that I can help clarify?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 4,
+    objection: "I'm not ready to buy right now.",
+    response: "I understand. Can I provide a plan that helps you be ready when the time is right?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 5,
+    objection: "I don't want to go through the paperwork.",
+    response: "I get that. We handle most of the paperwork for you to make it simple and fast.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 6,
+    objection: "We don't qualify for a loan.",
+    response:
+      "I hear you. Many clients thought the same but found programs that fit their situation—may I check your options?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 7,
+    objection: "I need to check with my spouse/partner.",
+    response: "Absolutely. Can I provide a clear summary you both can review together?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 8,
+    objection: "I've been denied before.",
+    response: "I understand. Let me show you how different programs might change your options this time.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 9,
+    objection: "I'm worried about hidden fees.",
+    response: "I hear you. Our rates and fees are fully transparent—I can break them down for you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 10,
+    objection: "I don't trust lenders.",
+    response: "That's fair. Could I show you some testimonials from clients in your exact situation?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 11,
+    objection: "I'm worried about my credit score.",
+    response:
+      "I understand. We specialize in helping clients with a range of credit situations—may I review your options?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 12,
+    objection: "I don't want to commit to a long-term loan.",
+    response: "I get that. Let me show flexible options that might fit your goals.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 13,
+    objection: "I'm too busy right now.",
+    response: "I understand. We can make this process quick and handle as much as possible for you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 14,
+    objection: "We're just browsing.",
+    response: "That's great. Can I provide some information that helps you make the best decision when ready?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 15,
+    objection: "I don't understand mortgage options.",
+    response: "I hear you. Let me explain it in simple terms so you can see what works best for you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 16,
+    objection: "I've heard rates are going up.",
+    response: "I get that concern. Could I show you options to lock in rates or reduce risk?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 17,
+    objection: "I'm worried about approval time.",
+    response: "I understand. We have a streamlined process to get approvals as fast as possible.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 18,
+    objection: "We don't have a down payment.",
+    response: "Many clients start with programs requiring little or no down payment—may I show you?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 19,
+    objection: "I've heard it's complicated.",
+    response: "I get that. We guide you step by step and make the process simple and stress-free.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 20,
+    objection: "I'm worried about prepayment penalties.",
+    response: "I hear you. Let me show you options that minimize or avoid penalties.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 21,
+    objection: "We're concerned about interest rates.",
+    response: "I understand. Could I show you ways to lock in the best rates available?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 22,
+    objection: "I'm waiting for a bonus or tax refund.",
+    response: "That makes sense. Can I provide a plan to be ready when the timing is right?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 23,
+    objection: "I'm worried about market conditions.",
+    response: "I hear you. Could I show you strategies that protect your investment even in uncertainty?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 24,
+    objection: "We're thinking about refinancing later.",
+    response: "I understand. Could I give you a quick analysis to see if refinancing now is better?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 25,
+    objection: "I need to talk to my financial advisor.",
+    response: "Absolutely. Could I provide a clear summary to make that conversation easier?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 26,
+    objection: "I'm worried about closing costs.",
+    response: "I understand. Let me show you programs that reduce or roll closing costs into the loan.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 27,
+    objection: "We're not sure about the property value.",
+    response: "That's fair. Could I arrange an appraisal or provide a market analysis?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 28,
+    objection: "I don't want to pay PMI.",
+    response: "I hear you. Let me show you options to avoid or minimize PMI.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 29,
+    objection: "We're worried about job stability.",
+    response: "I understand. Could I show you flexible programs that account for your situation?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 30,
+    objection: "I'm concerned about the appraisal.",
+    response: "That's a valid concern. Let me explain how we handle appraisals to protect your interests.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 31,
+    objection: "We want to wait for better rates.",
+    response: "I get that. Could I show you how locking in now with refinancing options might be better?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 32,
+    objection: "I'm worried about debt-to-income ratio.",
+    response: "I understand. Let me review programs designed for various DTI situations.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 33,
+    objection: "We're not sure about fixed vs. adjustable rates.",
+    response: "That's important. Let me explain both options so you can choose what fits best.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 34,
+    objection: "I don't want to deplete my savings.",
+    response: "I hear you. Could I show you programs that preserve your savings while getting you approved?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 35,
+    objection: "We're worried about the inspection.",
+    response: "That's smart. Let me explain how inspections protect you and what happens next.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 36,
+    objection: "I'm concerned about property taxes.",
+    response: "I understand. Could I show you how taxes factor into your total payment and options to manage them?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 37,
+    objection: "We want to shop around more.",
+    response: "Absolutely. Could I provide a detailed quote so you have a strong comparison?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 38,
+    objection: "I'm worried about the loan term.",
+    response: "I get that. Let me show you different term options and how they affect your payments.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 39,
+    objection: "We're not sure about escrow.",
+    response: "That's a good question. Let me explain how escrow works and your options.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 40,
+    objection: "I don't want to lock in too early.",
+    response: "I understand. Could I explain rate lock options that protect you without limiting flexibility?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 41,
+    objection: "We're worried about the home insurance.",
+    response: "That's important. Let me show you how insurance fits into your loan and ways to save.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 42,
+    objection: "I'm concerned about the underwriting process.",
+    response: "I hear you. Let me walk you through what underwriting involves and how we support you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 43,
+    objection: "We want to see other properties first.",
+    response: "That makes sense. Could I get you pre-approved so you're ready when you find the right one?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 44,
+    objection: "I'm worried about the loan-to-value ratio.",
+    response: "I understand. Let me explain LTV and show you programs that work with your situation.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 45,
+    objection: "We're not sure about points.",
+    response: "That's a good question. Let me explain how points work and if they make sense for you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 46,
+    objection: "I don't want to rush the decision.",
+    response: "I get that. Could I provide all the information you need to make a confident decision?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 47,
+    objection: "We're worried about the title search.",
+    response: "That's smart. Let me explain how title searches protect you and what we look for.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 48,
+    objection: "I'm concerned about the origination fee.",
+    response: "I understand. Let me break down all fees so you see exactly what you're paying for.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 49,
+    objection: "We want to wait until after the holidays.",
+    response: "That's fair. Could I get you pre-qualified now so you're ready when the time comes?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 50,
+    objection: "I'm worried about the home warranty.",
+    response: "I hear you. Let me explain warranty options and how they protect your investment.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 51,
+    objection: "We're not sure about the neighborhood.",
+    response: "That's important. Could I provide market data and insights about the area?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 52,
+    objection: "I don't want to overextend financially.",
+    response: "That's wise. Let me show you comfortable payment options that fit your budget.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 53,
+    objection: "We're worried about the HOA fees.",
+    response: "I understand. Let me show you how HOA fees factor into your total housing costs.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 54,
+    objection: "I'm concerned about the loan estimate.",
+    response: "That's smart. Let me walk you through the loan estimate line by line.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 55,
+    objection: "We want to see if we get a raise first.",
+    response: "I get that. Could I show you what you qualify for now and revisit when your income changes?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 56,
+    objection: "I'm worried about the survey.",
+    response: "That's a valid concern. Let me explain what surveys cover and how they protect you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 57,
+    objection: "We're not sure about the school district.",
+    response: "That's important for families. Could I provide school ratings and district information?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 58,
+    objection: "I don't want to deal with repairs.",
+    response: "I understand. Let me show you how inspections and warranties can minimize repair concerns.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 59,
+    objection: "We're worried about the commute.",
+    response: "That's a practical concern. Could I help you analyze commute times and transportation options?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 60,
+    objection: "I'm concerned about the flood zone.",
+    response: "That's smart to check. Let me explain flood insurance and how it affects your loan.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 61,
+    objection: "We want to pay off other debts first.",
+    response: "That's responsible. Let me show you how consolidating debt into your mortgage might help?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 62,
+    objection: "I'm worried about the earnest money.",
+    response: "I understand. Let me explain how earnest money works and how it's protected.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 63,
+    objection: "We're not sure about the contingencies.",
+    response: "That's important. Let me walk you through common contingencies and how they protect you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 64,
+    objection: "I don't want to lose my current rate.",
+    response: "I hear you. Could I show you if refinancing now actually saves you money long-term?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 65,
+    objection: "We're worried about the home age.",
+    response: "That's a valid concern. Let me explain how we assess older homes and available programs.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 66,
+    objection: "I'm concerned about the utilities costs.",
+    response: "That's practical. Could I help you estimate utility costs based on the property?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 67,
+    objection: "We want to see the seller's disclosure first.",
+    response: "That's smart. Let me explain what disclosures reveal and how they affect your decision.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 68,
+    objection: "I'm worried about the loan processing time.",
+    response: "I understand. Let me show you our timeline and how we expedite the process.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 69,
+    objection: "We're not sure about the square footage.",
+    response: "That's important. Could I help you verify square footage and compare it to your needs?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 70,
+    objection: "I don't want to pay for an appraisal upfront.",
+    response: "I hear you. Let me explain appraisal costs and programs that minimize upfront expenses.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 71,
+    objection: "We're worried about the resale value.",
+    response: "That's smart thinking. Could I provide market analysis showing appreciation trends?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 72,
+    objection: "I'm concerned about the loan documents.",
+    response: "I understand. Let me walk you through each document so you're completely comfortable.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 73,
+    objection: "We want to negotiate the price more.",
+    response: "That's fair. Could I show you how pre-approval strengthens your negotiating position?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 74,
+    objection: "I'm worried about the homeowners association rules.",
+    response: "That's important to know. Let me help you review HOA rules and restrictions.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 75,
+    objection: "We're not sure about the lot size.",
+    response: "That's a valid concern. Could I help you compare lot sizes and what works for your needs?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 76,
+    objection: "I don't want to sign anything yet.",
+    response: "I understand. Let me provide information so you can review everything at your pace.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 77,
+    objection: "We're worried about the foundation.",
+    response: "That's critical. Let me explain how inspections assess foundations and your options.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 78,
+    objection: "I'm concerned about the roof condition.",
+    response: "That's smart. Let me show you how roof inspections work and what's covered.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 79,
+    objection: "We want to see comparable sales first.",
+    response: "That's wise. Could I provide a comparative market analysis for you?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 80,
+    objection: "I'm worried about the HVAC system.",
+    response: "I understand. Let me explain how we assess HVAC and what warranties might apply.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 81,
+    objection: "We're not sure about the plumbing.",
+    response: "That's important. Let me show you how inspections check plumbing and your protections.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 82,
+    objection: "I don't want to move during school year.",
+    response: "That's considerate. Could I help you plan a timeline that works for your family?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 83,
+    objection: "We're worried about the electrical system.",
+    response: "That's a valid concern. Let me explain how electrical inspections protect you.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 84,
+    objection: "I'm concerned about the water quality.",
+    response: "That's important for health. Let me show you how to test water and address any issues.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 85,
+    objection: "We want to see the property in different weather.",
+    response: "That's thorough. Could I arrange multiple viewings while we prepare your financing?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 86,
+    objection: "I'm worried about the septic system.",
+    response: "I understand. Let me explain septic inspections and what you need to know.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 87,
+    objection: "We're not sure about the well water.",
+    response: "That's important to verify. Let me show you how well inspections work and requirements.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 88,
+    objection: "I don't want to deal with a bidding war.",
+    response: "I hear you. Could I show you how strong pre-approval helps you compete effectively?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 89,
+    objection: "We're worried about the garage condition.",
+    response: "That's practical. Let me explain how inspections cover garages and outbuildings.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 90,
+    objection: "I'm concerned about the landscaping costs.",
+    response: "That's smart to consider. Could I help you estimate maintenance and improvement costs?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 91,
+    objection: "We want to see the utility bills first.",
+    response: "That's wise. Let me show you how to request utility history from the seller.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 92,
+    objection: "I'm worried about the pest inspection.",
+    response: "That's important. Let me explain what pest inspections cover and how issues are handled.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 93,
+    objection: "We're not sure about the storage space.",
+    response: "That's practical. Let me help you assess storage and potential solutions?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 94,
+    objection: "I don't want to buy at the peak.",
+    response: "I understand that concern. Could I show you market data and long-term value trends?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 95,
+    objection: "We're worried about the windows.",
+    response: "That's a valid concern. Let me explain how inspections assess windows and energy efficiency.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 96,
+    objection: "I'm concerned about the insulation.",
+    response: "That's smart for energy costs. Let me show you how to assess insulation and improvements.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 97,
+    objection: "We want to see the neighborhood at night.",
+    response: "That's thorough. Let me arrange evening viewings while we work on your pre-approval?",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 98,
+    objection: "I'm worried about the driveway.",
+    response: "I understand. Let me explain how inspections assess driveways and repair options.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 99,
+    objection: "We're not sure about the fence.",
+    response: "That's practical. Let me show you how property boundaries and fences are verified.",
+    category: "Mortgage/Lending",
+  },
+  {
+    id: 100,
+    objection: "I don't want to regret the decision.",
+    response: "That's completely natural. Let me provide all the information you need to feel confident.",
+    category: "Mortgage/Lending",
+  },
+]
+
+interface MortgageObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function MortgageObjectionHandling({ userData }: MortgageObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedObjection, setSelectedObjection] = useState<any>(null)
+
+  const filteredObjections = objectionData.filter(
+    (obj) =>
+      obj.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.response.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Mortgage & Lending Objection Handling</h1>
+          <p className="text-sm text-muted-foreground mb-4">
+            Master mortgage and lending objections with proven response frameworks
+          </p>
+          <Input
+            placeholder="Search objections or responses..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-md"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto">
+          {selectedObjection ? (
+            <div className="space-y-4">
+              <Button variant="outline" onClick={() => setSelectedObjection(null)}>
+                ← Back to List
+              </Button>
+              <Card className="p-6">
+                <div className="space-y-4">
+                  <div>
+                    <Badge className="mb-2">{selectedObjection.category}</Badge>
+                    <h2 className="text-2xl font-bold">{selectedObjection.objection}</h2>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Response:</h3>
+                    <p className="text-foreground leading-relaxed">{selectedObjection.response}</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredObjections.map((objection) => (
+                <Card
+                  key={objection.id}
+                  className="p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedObjection(objection)}
+                >
+                  <Badge className="mb-2">{objection.category}</Badge>
+                  <h3 className="font-semibold mb-2">{objection.objection}</h3>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{objection.response}</p>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
