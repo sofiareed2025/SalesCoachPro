@@ -282,3 +282,79 @@ export const insertInteractiveScenarioSessionSchema = createInsertSchema(interac
 
 export type InsertInteractiveScenarioSession = z.infer<typeof insertInteractiveScenarioSessionSchema>;
 export type InteractiveScenarioSession = typeof interactiveScenarioSessions.$inferSelect;
+
+// Teleprompter Sessions - Live call sessions with AI assistance
+export const teleprompterSessions = pgTable("teleprompter_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"), // Nullable until auth is implemented
+  
+  // Contact information
+  contactName: text("contact_name"),
+  contactTitle: text("contact_title"),
+  contactCompany: text("contact_company"),
+  callContext: text("call_context"), // What you're meeting about, goals, topics
+  
+  // AI-generated content
+  aiSuggestions: jsonb("ai_suggestions"), // Talking points, follow-up questions
+  
+  // Call data
+  notes: text("notes"), // Free-form notes during call
+  checklist: jsonb("checklist"), // Array of checklist items with completed status
+  callDuration: integer("call_duration"), // Seconds
+  callOutcome: text("call_outcome"), // "Won", "Lost", "Follow-up", "Discovery", "Qualifying"
+  
+  // Integrations
+  linkedGoalId: varchar("linked_goal_id").references(() => goals.id),
+  savedToJournal: boolean("saved_to_journal").default(false),
+  
+  // Timestamps
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertTeleprompterSessionSchema = createInsertSchema(teleprompterSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTeleprompterSession = z.infer<typeof insertTeleprompterSessionSchema>;
+export type TeleprompterSession = typeof teleprompterSessions.$inferSelect;
+
+// Teleprompter Templates - Script templates for different scenarios
+export const teleprompterTemplates = pgTable("teleprompter_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"), // Null for system templates
+  title: text("title").notNull(),
+  industry: text("industry"), // Null for "All Industries"
+  templateType: text("template_type").notNull(), // "cold_call", "discovery", "follow_up", "demo", "closing"
+  content: text("content").notNull(), // The actual script/template
+  isDefault: boolean("is_default").default(false), // System template vs user-created
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTeleprompterTemplateSchema = createInsertSchema(teleprompterTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTeleprompterTemplate = z.infer<typeof insertTeleprompterTemplateSchema>;
+export type TeleprompterTemplate = typeof teleprompterTemplates.$inferSelect;
+
+// Teleprompter Quick Phrases - Library of quick phrases/snippets
+export const teleprompterQuickPhrases = pgTable("teleprompter_quick_phrases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"), // Nullable until auth
+  phrase: text("phrase").notNull(),
+  category: text("category").notNull(), // "objection_response", "transition", "closing", "follow_up", "opener"
+  isFavorite: boolean("is_favorite").default(false),
+  timesUsed: integer("times_used").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTeleprompterQuickPhraseSchema = createInsertSchema(teleprompterQuickPhrases).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTeleprompterQuickPhrase = z.infer<typeof insertTeleprompterQuickPhraseSchema>;
+export type TeleprompterQuickPhrase = typeof teleprompterQuickPhrases.$inferSelect;
