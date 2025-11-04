@@ -1,0 +1,361 @@
+"use client"
+
+import { useState } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, Filter } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+const objectionData = [
+  {
+    id: "RE-P-001",
+    category: "Price",
+    industry: "Real Estate",
+    objection: "Your commission seems too high.",
+    buyer_mindset: "Comparing with discount agents, unaware of full service value.",
+    classic_response:
+      "I completely understand. Many sellers feel that way until they realize a skilled agent often nets them far more — even after commission.",
+    modern_response:
+      "Totally fair — you can always find cheaper, but I don't do discount results. I get you more money for your home, faster. Want me to prove it?",
+    hybrid_response:
+      "I get that — and you're smart to ask. My commission reflects the full marketing and negotiation system that consistently sells homes 3–5% higher. Can I walk you through how that works?",
+    text_roleplay_prompt:
+      "You're a skeptical home seller comparing agents. Say: 'Your commission seems high — why should I pay that?'",
+    voice_roleplay_prompt: "Hmm, your commission seems a bit high. Why should I pay that much?",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Closing",
+    tags: ["price", "commission", "seller"],
+  },
+  {
+    id: "RE-T-002",
+    category: "Timing",
+    industry: "Real Estate",
+    objection: "We'll wait until spring to list our home.",
+    buyer_mindset: "Believes market will improve, avoiding current sale.",
+    classic_response:
+      "That's smart thinking. May I show you how many homes flood the market in spring and how it affects your final price?",
+    modern_response:
+      "Waiting is fine, but here's the kicker — more listings in spring means more competition. Listing now might actually get you more money.",
+    hybrid_response:
+      "I understand the thought behind waiting. But listing now could give you better visibility and less competition, potentially a higher price. Want me to show you the data?",
+    text_roleplay_prompt: "You're a homeowner wanting to wait. Say: 'We'll list in spring.'",
+    voice_roleplay_prompt: "We'll wait until spring to put our home on the market.",
+    difficulty: 3,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["timing", "market", "listing"],
+  },
+  {
+    id: "RE-N-003",
+    category: "Need",
+    industry: "Real Estate",
+    objection: "We're just browsing online for now.",
+    buyer_mindset: "Fear of commitment or being sold to too soon.",
+    classic_response:
+      "Perfect — most clients start this way. Can I send you a few properties that match your criteria just for fun?",
+    modern_response:
+      "Sure — browsing is smart. I can send listings that fit your style and budget. Check them out, no pressure.",
+    hybrid_response:
+      "That's smart. I can send a curated list of homes matching what you might want, just to help you get ideas. Would that be helpful?",
+    text_roleplay_prompt: "You're a casual buyer. Say: 'We're just browsing online.'",
+    voice_roleplay_prompt: "We're just looking online for now.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Prospecting",
+    tags: ["browsing", "curious", "low urgency"],
+  },
+  {
+    id: "RE-TR-004",
+    category: "Trust",
+    industry: "Real Estate",
+    objection: "I've never worked with an agent before.",
+    buyer_mindset: "Cautious, unfamiliar with process.",
+    classic_response: "That's okay — I guide first-time sellers step by step so it's smooth and predictable.",
+    modern_response: "No problem — I'll walk you through the process and make sure you get top results without stress.",
+    hybrid_response:
+      "I get it. Many first-timers feel the same. I'll guide you through the process and show you how we consistently get top results.",
+    text_roleplay_prompt: "Act like a first-time seller. Say: 'I've never worked with an agent before.'",
+    voice_roleplay_prompt: "I've never worked with an agent before, so I'm unsure.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["trust", "first-time seller"],
+  },
+  {
+    id: "RE-C-008",
+    category: "Change",
+    industry: "Real Estate",
+    objection: "We're not ready to move yet.",
+    buyer_mindset: "Fear of leaving comfort zone, avoiding commitment.",
+    classic_response:
+      "That's okay — I can help you explore options without pressure so you know when the right time is.",
+    modern_response: "No problem — let's see what's out there so you can decide when ready.",
+    hybrid_response:
+      "I understand. Let's explore your options now so when the time comes, you'll feel confident about your move.",
+    text_roleplay_prompt: "Act hesitant. Say: 'We're not ready to move yet.'",
+    voice_roleplay_prompt: "We're not really ready to move yet.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["change", "readiness", "hesitation"],
+  },
+  {
+    id: "RE-P-009",
+    category: "Price",
+    industry: "Real Estate",
+    objection: "We can get a cheaper agent elsewhere.",
+    buyer_mindset: "Focused on cost, unaware of higher returns with full-service agent.",
+    classic_response:
+      "I understand. Cheaper agents exist, but they often provide less marketing, which can reduce your final price.",
+    modern_response:
+      "Sure — cheaper agents exist. But I consistently get higher net for my clients. Want me to show you how?",
+    hybrid_response:
+      "I get it. Many agents charge less, but they often leave money on the table. I'll show you how my approach nets higher returns.",
+    text_roleplay_prompt: "Act price-focused. Say: 'We can get a cheaper agent elsewhere.'",
+    voice_roleplay_prompt: "We can find someone cheaper to sell our home.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Closing",
+    tags: ["price", "comparison", "commission"],
+  },
+  {
+    id: "RE-001",
+    category: "Buyer",
+    objection: "The price is too high.",
+    buyer_mindset: "Concerned about affordability and perceived value.",
+    nlp_technique: "Reframing + Embedded Commands",
+    nlp_response:
+      "I understand… [pause, calm tone] …When you imagine living in this **home** [slow, emphasize 'home'] …and enjoying the lifestyle it offers [warm, reassuring tone] …you'll realize the true value beyond just the price [confident tone].",
+    roleplay_prompt:
+      "Speak slowly, pause after 'I understand', emphasize lifestyle and emotional benefits, confident finish.",
+  },
+  {
+    id: "RE-150",
+    category: "Follow-Up",
+    objection: "We're worried about paperwork and complexity.",
+    buyer_mindset: "Anxious, overwhelmed.",
+    nlp_technique: "Rapport + Future Pacing + Anchoring Simplicity",
+    nlp_response:
+      "That's very common… [pause, calm tone] …I'll handle the complex details and guide you clearly [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and confidence.",
+  },
+]
+
+interface RealEstateObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function RealEstateObjectionHandling({ userData }: RealEstateObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("All")
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All")
+  const [selectedCategory, setSelectedCategory] = useState<string>("All")
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+
+  const industries = ["All", ...Array.from(new Set(objectionData.map((item) => item.industry)))]
+  const difficulties = ["All", ...Array.from(new Set(objectionData.map((item) => String(item.difficulty))))]
+  const categories = ["All", ...Array.from(new Set(objectionData.map((item) => item.category)))]
+
+  const filteredData = objectionData.filter((item) => {
+    const matchesSearch =
+      item.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.tags?.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())) ||
+      item.buyer_mindset?.toLowerCase().includes(searchQuery.toLowerCase())
+
+    const matchesIndustry = selectedIndustry === "All" || item.industry === selectedIndustry
+    const matchesDifficulty = selectedDifficulty === "All" || String(item.difficulty) === selectedDifficulty
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory
+
+    return matchesSearch && matchesIndustry && matchesDifficulty && matchesCategory
+  })
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Real Estate Objection Handling</h1>
+          <p className="text-sm text-muted-foreground">
+            Master real estate objections with proven response frameworks and roleplay scenarios
+          </p>
+        </div>
+      </div>
+
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search objections, categories, or tags..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Industry: {selectedIndustry}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {industries.map((industry) => (
+                  <DropdownMenuItem key={industry} onClick={() => setSelectedIndustry(industry)}>
+                    {industry}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Difficulty: {selectedDifficulty}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {difficulties.map((difficulty) => (
+                  <DropdownMenuItem key={difficulty} onClick={() => setSelectedDifficulty(difficulty)}>
+                    {difficulty}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Category: {selectedCategory}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {categories.map((category) => (
+                  <DropdownMenuItem key={category} onClick={() => setSelectedCategory(category)}>
+                    {category}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {(selectedIndustry !== "All" || selectedDifficulty !== "All" || selectedCategory !== "All") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedIndustry("All")
+                  setSelectedDifficulty("All")
+                  setSelectedCategory("All")
+                }}
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+
+          <div className="text-sm text-muted-foreground">
+            Showing {filteredData.length} of {objectionData.length} scenarios
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {filteredData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No objection scenarios found. Try adjusting your filters.</p>
+            </div>
+          ) : (
+            filteredData.map((item) => (
+              <Card key={item.id} className="p-6">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
+                          {item.industry}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground">
+                          Difficulty: {item.difficulty}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                          {item.category}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">{item.objection}</h3>
+                      <p className="text-sm text-muted-foreground">{item.buyer_mindset}</p>
+                    </div>
+                  </div>
+
+                  {expandedCard === item.id ? (
+                    <div className="space-y-4 pt-4 border-t">
+                      {item.classic_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Classic Response</h4>
+                          <p className="text-sm text-muted-foreground">{item.classic_response}</p>
+                        </div>
+                      )}
+                      {item.modern_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Modern Response</h4>
+                          <p className="text-sm text-muted-foreground">{item.modern_response}</p>
+                        </div>
+                      )}
+                      {item.hybrid_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Hybrid Response (Recommended)</h4>
+                          <p className="text-sm text-muted-foreground">{item.hybrid_response}</p>
+                        </div>
+                      )}
+                      {item.nlp_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">NLP Response</h4>
+                          <p className="text-sm text-muted-foreground italic">{item.nlp_response}</p>
+                        </div>
+                      )}
+                      {item.roleplay_prompt && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Roleplay Prompt</h4>
+                          <p className="text-sm text-muted-foreground italic">{item.roleplay_prompt}</p>
+                        </div>
+                      )}
+                      {item.tags && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Tags</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {item.tags.map((tag) => (
+                              <span key={tag} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      <Button variant="outline" size="sm" onClick={() => setExpandedCard(null)}>
+                        Show Less
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button variant="outline" size="sm" onClick={() => setExpandedCard(item.id)}>
+                      View Response Frameworks
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
