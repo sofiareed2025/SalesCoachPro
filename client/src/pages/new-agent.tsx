@@ -11,16 +11,18 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Briefcase } from "lucide-react";
+import { industryTypes } from "@shared/schema";
 
 export default function NewAgent() {
   const [, setLocation] = useLocation();
+  const [industry, setIndustry] = useState("");
   const [scenario, setScenario] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [context, setContext] = useState("");
 
   const handleStart = () => {
-    console.log("Starting new agent session", { scenario, difficulty, context });
+    console.log("Starting new agent session", { industry, scenario, difficulty, context });
     setLocation("/scenarios");
   };
 
@@ -44,6 +46,25 @@ export default function NewAgent() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="industry" className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4" />
+              Industry
+            </Label>
+            <Select value={industry} onValueChange={setIndustry}>
+              <SelectTrigger id="industry" data-testid="select-industry">
+                <SelectValue placeholder="Select your industry" />
+              </SelectTrigger>
+              <SelectContent>
+                {industryTypes.map((ind) => (
+                  <SelectItem key={ind} value={ind}>
+                    {ind}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="scenario">Sales Scenario</Label>
             <Select value={scenario} onValueChange={setScenario}>
@@ -93,7 +114,7 @@ export default function NewAgent() {
               onClick={handleStart}
               size="lg"
               className="flex-1"
-              disabled={!scenario || !difficulty}
+              disabled={!industry || !scenario || !difficulty}
               data-testid="button-start-session"
             >
               <Sparkles className="h-4 w-4 mr-2" />
@@ -103,6 +124,7 @@ export default function NewAgent() {
               variant="outline"
               size="lg"
               onClick={() => {
+                setIndustry("");
                 setScenario("");
                 setDifficulty("");
                 setContext("");

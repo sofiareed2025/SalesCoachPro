@@ -17,6 +17,8 @@ import Recording from "@/pages/recording";
 import Teleprompter from "@/pages/teleprompter";
 import MillionDollarPlay from "@/pages/million-dollar-play";
 import MillionDollarInstructions from "@/pages/million-dollar-instructions";
+import NLPObjections from "@/pages/nlp-objections";
+import NLPVoiceTraining from "@/pages/nlp-voice-training";
 import NotFound from "@/pages/not-found";
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -90,6 +92,16 @@ function Router() {
       <Route path="/million-dollar-instructions">
         <AppLayout>
           <MillionDollarInstructions />
+        </AppLayout>
+      </Route>
+      <Route path="/nlp-objections">
+        <AppLayout>
+          <NLPObjections />
+        </AppLayout>
+      </Route>
+      <Route path="/nlp-voice-training">
+        <AppLayout>
+          <NLPVoiceTraining />
         </AppLayout>
       </Route>
       <Route component={NotFound} />

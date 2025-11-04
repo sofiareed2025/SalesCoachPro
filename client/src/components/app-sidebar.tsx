@@ -8,6 +8,8 @@ import {
   FileText,
   LayoutDashboard,
   UserPlus,
+  Shield,
+  Mic,
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,7 +26,7 @@ import {
 import { Link, useLocation } from "wouter";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-const menuItems = [
+const trainingItems = [
   {
     title: "Dashboard",
     url: "/dashboard",
@@ -41,16 +43,6 @@ const menuItems = [
     icon: MessageSquare,
   },
   {
-    title: "Goals",
-    url: "/goals",
-    icon: Target,
-  },
-  {
-    title: "Journal",
-    url: "/journal",
-    icon: BookMarked,
-  },
-  {
     title: "Recording",
     url: "/recording",
     icon: Video,
@@ -60,6 +52,35 @@ const menuItems = [
     url: "/teleprompter",
     icon: BookOpen,
   },
+];
+
+const nlpItems = [
+  {
+    title: "NLP Objections",
+    url: "/nlp-objections",
+    icon: Shield,
+  },
+  {
+    title: "NLP Voice Training",
+    url: "/nlp-voice-training",
+    icon: Mic,
+  },
+];
+
+const progressItems = [
+  {
+    title: "Goals",
+    url: "/goals",
+    icon: Target,
+  },
+  {
+    title: "Journal",
+    url: "/journal",
+    icon: BookMarked,
+  },
+];
+
+const millionDollarItems = [
   {
     title: "Million Dollar Play",
     url: "/million-dollar-play",
@@ -88,7 +109,73 @@ export function AppSidebar() {
           <SidebarGroupLabel>Training Tools</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {trainingItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                  >
+                    <Link href={item.url}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        
+        <SidebarGroup>
+          <SidebarGroupLabel>NLP Features</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {nlpItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                  >
+                    <Link href={item.url}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        
+        <SidebarGroup>
+          <SidebarGroupLabel>Progress</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {progressItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={location === item.url}
+                    data-testid={`link-${item.title.toLowerCase().replace(/\s+/g, "-")}`}
+                  >
+                    <Link href={item.url}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+        
+        <SidebarGroup>
+          <SidebarGroupLabel>Million Dollar Content</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {millionDollarItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
