@@ -265,7 +265,7 @@ export type ScenarioChoice = typeof scenarioChoices.$inferSelect;
 // Interactive Scenario Sessions - User progress and results
 export const interactiveScenarioSessions = pgTable("interactive_scenario_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id"), // Nullable until auth is implemented
   scenarioId: varchar("scenario_id").notNull().references(() => interactiveScenarios.id),
   currentStepId: varchar("current_step_id"), // Current position in scenario
   totalScore: integer("total_score").default(0),

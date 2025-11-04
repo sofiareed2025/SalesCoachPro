@@ -73,6 +73,11 @@ Preferred communication style: Simple, everyday language.
 **Schema Design:**
 - `users` table - Authentication (username, password, UUID primary keys)
 - `userProfiles` table - User settings, industry selection, onboarding status, goals
+- `interactiveScenarios` table - Branching conversation scenarios with scored responses
+- `scenarioSteps` table - Individual conversation steps with prospect statements and endings
+- `scenarioChoices` table - Response options at each step with points and next-step branching
+- `interactiveScenarioSessions` table - User progress tracking and results
+- `objections` table - 555+ objections across 6 industries with NLP responses and frameworks
 - Industry types defined as TypeScript union type with 8 supported industries
 - Zod schemas generated from Drizzle schemas for validation
 
@@ -96,12 +101,23 @@ Preferred communication style: Simple, everyday language.
 ### Key Application Features
 
 **Training Modules:**
-- **Interactive Scenarios** - AI-powered role-play with industry-specific scenarios and difficulty levels
+- **Interactive Scenarios (NEW!)** - 10 branching conversation scenarios with multiple-choice responses:
+  - "I Need to Think About It" (Real Estate) - 9 steps with complex branching
+  - "The Price is Too High" (Auto Sales) - 6 steps with value-based responses
+  - "I'm Happy with My Current Provider" (Insurance)
+  - "Send Me Information" (Direct Marketing MLM)
+  - "I Don't Have Time Right Now" (Financial Services)
+  - "I Need to Talk to My Spouse" (Mortgage)
+  - "I'm Not Interested" (Solar)
+  - "How Are You Different?" (Medical/Pharmaceutical)
+  - "Can You Give Me a Discount?" (Auto Sales)
+  - "I'm Just Looking" (Real Estate)
+  - Each scenario features scored responses (max 2215 points), branching conversation paths, letter grades (A-F), final outcomes, and personalized coach feedback
 - **Recording** - Practice session recording with playback capabilities
 - **Teleprompter** - Auto-scrolling script practice with adjustable speed and font size
 - **Million Dollar Play** - Framework teaching based on Alex Hormozi's principles (Dream Outcome, Perceived Likelihood, Time Delay, Effort & Sacrifice)
 - **NLP Voice Training** - Voice analysis for pace, clarity, confidence, tone, and filler words
-- **NLP Objections** - Industry-specific objection handling practice
+- **NLP Objections** - 555+ objections across 6 industries with Classic/Modern/Hybrid response frameworks
 
 **Productivity Tools:**
 - **Goals** - Progress tracking with completion percentages and deadlines
