@@ -1,0 +1,1106 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
+const objectionData = [
+  {
+    id: "INS-001",
+    category: "Life Insurance",
+    objection: "I don't think I need life insurance right now.",
+    mindset: "Complacent, short-term thinker",
+    nlp_technique: "Future Pacing + Reframing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's look at how securing it now protects your family in the future [slow, reassuring tone] …You'll feel confident knowing they're covered [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize long-term security.",
+  },
+  {
+    id: "INS-002",
+    category: "Life Insurance",
+    objection: "Life insurance is too expensive.",
+    mindset: "Financially cautious",
+    nlp_technique: "Anchoring + Transparency",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …Let me show how small monthly payments provide big coverage [slow, structured tone] …You'll feel confident about the value you're getting [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and affordability.",
+  },
+  {
+    id: "INS-003",
+    category: "Health Insurance",
+    objection: "I'm healthy; I don't need insurance.",
+    mindset: "Optimistic, risk-averse blind spot",
+    nlp_technique: "Future Pacing + Risk Reframing",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Even healthy people face unexpected medical costs [slow, reassuring tone] …You'll feel secure knowing you're prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-004",
+    category: "Health Insurance",
+    objection: "I don't want to deal with paperwork.",
+    mindset: "Overwhelmed, avoidance",
+    nlp_technique: "Anchoring Simplicity + Rapport",
+    nlp_response:
+      "That makes sense… [pause, calm tone] …I'll handle all the paperwork for you [slow, structured tone] …You'll feel stress-free and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and support.",
+  },
+  {
+    id: "INS-005",
+    category: "Auto Insurance",
+    objection: "I can get cheaper rates elsewhere.",
+    mindset: "Comparative, skeptical",
+    nlp_technique: "Social Proof + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Many clients found our coverage saved them money and hassle in the long run [slow, confident tone] …You'll feel confident choosing the best value [assured tone].",
+    roleplay_prompt: "Confident, calm tone, slow pace, emphasize value and social proof.",
+  },
+  {
+    id: "INS-006",
+    category: "Auto Insurance",
+    objection: "I've had bad experiences with insurance companies.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …Let me show how we provide clear, honest service [slow, reassuring tone] …You'll feel supported and confident [assured tone].",
+    roleplay_prompt: "Empathetic, calm tone, slow pace, emphasize credibility and support.",
+  },
+  {
+    id: "INS-007",
+    category: "Homeowners Insurance",
+    objection: "My home is new; I don't need insurance yet.",
+    mindset: "Complacent, short-term thinker",
+    nlp_technique: "Future Pacing + Reframing",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …Even new homes face unexpected damage [slow, reassuring tone] …You'll feel confident knowing you're protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize protection and foresight.",
+  },
+  {
+    id: "INS-008",
+    category: "Homeowners Insurance",
+    objection: "Insurance is a hassle to set up.",
+    mindset: "Overwhelmed, avoidance",
+    nlp_technique: "Anchoring Simplicity + Rapport",
+    nlp_response:
+      "I understand… [pause, calm tone] …I'll handle all the setup for you [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and support.",
+  },
+  {
+    id: "INS-009",
+    category: "Life Insurance",
+    objection: "I don't like thinking about death.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Rapport + Gentle Reframing",
+    nlp_response:
+      "I understand… [pause, gentle tone] …This is about securing your family's future, not dwelling on the past [slow, reassuring tone] …You'll feel peace of mind and confidence [assured tone].",
+    roleplay_prompt: "Gentle, calm tone, slow pace, emphasize family security and reassurance.",
+  },
+  {
+    id: "INS-010",
+    category: "Health Insurance",
+    objection: "I'm too young to worry about insurance.",
+    mindset: "Optimistic, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Unexpected health issues can happen at any age [slow, reassuring tone] …You'll feel prepared and confident [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparation and risk awareness.",
+  },
+  {
+    id: "INS-011",
+    category: "Auto Insurance",
+    objection: "I already have coverage.",
+    mindset: "Satisfied, comparative",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let me show how we may enhance your protection or save you money [slow, confident tone] …You'll feel confident in exploring options [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize exploration and value.",
+  },
+  {
+    id: "INS-012",
+    category: "Auto Insurance",
+    objection: "Claims are too complicated.",
+    mindset: "Overwhelmed, skeptical",
+    nlp_technique: "Anchoring Simplicity + Future Pacing",
+    nlp_response:
+      "That's common… [pause, calm tone] …I'll guide you through the claims process step by step [slow, reassuring tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and confidence.",
+  },
+  {
+    id: "INS-013",
+    category: "Life Insurance",
+    objection: "I need to discuss with my spouse first.",
+    mindset: "Collaborative, cautious",
+    nlp_technique: "Rapport + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can review everything together so both of you feel confident [slow, structured tone] …You'll make the best decision together [assured tone].",
+    roleplay_prompt: "Calm, collaborative tone, slow pace, emphasize joint decision and confidence.",
+  },
+  {
+    id: "INS-014",
+    category: "Life Insurance",
+    objection: "I've heard insurance companies are untrustworthy.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …Let me show transparent options backed by real client experiences [slow, confident tone] …You'll feel reassured and secure [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize credibility and reassurance.",
+  },
+  {
+    id: "INS-015",
+    category: "Health Insurance",
+    objection: "I can't afford it right now.",
+    mindset: "Financially cautious",
+    nlp_technique: "Anchoring Value + Future Pacing",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …Let's explore affordable options that still provide strong coverage [slow, structured tone] …You'll feel secure without overextending [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize affordability and security.",
+  },
+  {
+    id: "INS-016",
+    category: "Health Insurance",
+    objection: "I don't understand the policy details.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Rapport + Simplification",
+    nlp_response:
+      "I understand… [pause, calm tone] …I'll explain every part clearly and step by step [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and confidence.",
+  },
+  {
+    id: "INS-017",
+    category: "Homeowners Insurance",
+    objection: "I've never had a claim, why buy insurance?",
+    mindset: "Complacent, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Even small events can become costly unexpectedly [slow, reassuring tone] …You'll feel secure knowing you're protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-018",
+    category: "Homeowners Insurance",
+    objection: "I only want basic coverage.",
+    mindset: "Cost-conscious, cautious",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let me show how slightly broader coverage can prevent big losses [slow, structured tone] …You'll feel confident and protected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and protection.",
+  },
+  {
+    id: "INS-019",
+    category: "Auto Insurance",
+    objection: "I don't like agents pushing me.",
+    mindset: "Independent, cautious",
+    nlp_technique: "Rapport + Soft Persuasion",
+    nlp_response:
+      "I get that… [pause, calm tone] …I'm here to provide options, not pressure [slow, reassuring tone] …You'll feel in control of your decision [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize autonomy and guidance.",
+  },
+  {
+    id: "INS-020",
+    category: "Auto Insurance",
+    objection: "I'm happy with my current agent.",
+    mindset: "Loyal, satisfied",
+    nlp_technique: "Rapport + Value Comparison",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's review if there are additional benefits or savings [slow, confident tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize value comparison and informed choice.",
+  },
+  {
+    id: "INS-021",
+    category: "Life Insurance",
+    objection: "I don't have time to deal with this now.",
+    mindset: "Busy, procrastinating",
+    nlp_technique: "Rapport + Future Pacing + Anchoring Ease",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can schedule a quick, simple consultation [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and convenience.",
+  },
+  {
+    id: "INS-022",
+    category: "Life Insurance",
+    objection: "I don't know enough about insurance to decide.",
+    mindset: "Uninformed, cautious",
+    nlp_technique: "Rapport + Simplification + Future Pacing",
+    nlp_response:
+      "That's common… [pause, calm tone] …I'll guide you step by step until you feel confident [slow, structured tone] …You'll make the right decision with clarity [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize guidance and clarity.",
+  },
+  {
+    id: "INS-023",
+    category: "Health Insurance",
+    objection: "I don't want to pay for something I might not use.",
+    mindset: "Financially cautious, risk-blind",
+    nlp_technique: "Rapport + Risk Awareness + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Insurance is about peace of mind when the unexpected happens [slow, reassuring tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and peace of mind.",
+  },
+  {
+    id: "INS-024",
+    category: "Homeowners Insurance",
+    objection: "I don't trust insurance companies.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …Let me show clear policies backed by real client experiences [slow, confident tone] …You'll feel reassured and secure [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize credibility and reassurance.",
+  },
+  {
+    id: "INS-025",
+    category: "Auto Insurance",
+    objection: "I'm not sure I need full coverage.",
+    mindset: "Cost-conscious, risk-tolerant",
+    nlp_technique: "Rapport + Future Pacing + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's explore what level of coverage balances cost and protection [slow, structured tone] …You'll feel confident in your choice [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize balance of cost and protection.",
+  },
+  {
+    id: "INS-026",
+    category: "Life Insurance",
+    objection: "I don't like thinking about end-of-life plans.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Rapport + Gentle Reframing",
+    nlp_response:
+      "I understand… [pause, gentle tone] …This is about protecting your loved ones and their future [slow, reassuring tone] …You'll feel peace of mind and security [assured tone].",
+    roleplay_prompt: "Gentle, calm tone, slow pace, emphasize family security.",
+  },
+  {
+    id: "INS-027",
+    category: "Life Insurance",
+    objection: "I need to think about it more.",
+    mindset: "Indecisive, cautious",
+    nlp_technique: "Future Pacing + Anchoring Confidence",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Imagine feeling confident knowing your family is protected [slow, reassuring tone] …You'll feel empowered to make the right decision [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize empowerment.",
+  },
+  {
+    id: "INS-028",
+    category: "Health Insurance",
+    objection: "I don't understand all the coverage options.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …I'll walk you through each option step by step [slow, structured tone] …You'll feel confident in your choice [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and confidence.",
+  },
+  {
+    id: "INS-029",
+    category: "Health Insurance",
+    objection: "I already have a plan through work.",
+    mindset: "Satisfied, comparative",
+    nlp_technique: "Rapport + Value Comparison",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's explore if we can enhance your coverage or save money [slow, confident tone] …You'll feel informed and secure [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize value and options.",
+  },
+  {
+    id: "INS-030",
+    category: "Auto Insurance",
+    objection: "I don't want to switch agents.",
+    mindset: "Loyal, cautious",
+    nlp_technique: "Rapport + Soft Persuasion",
+    nlp_response:
+      "I get that… [pause, calm tone] …I'm here to provide information, no pressure to switch [slow, reassuring tone] …You'll feel in control [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize autonomy.",
+  },
+  {
+    id: "INS-031",
+    category: "Auto Insurance",
+    objection: "I don't drive often, so I don't need full coverage.",
+    mindset: "Risk-tolerant, cost-conscious",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Even occasional driving can have costly accidents [slow, reassuring tone] …You'll feel secure knowing you're fully protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize protection and peace of mind.",
+  },
+  {
+    id: "INS-032",
+    category: "Homeowners Insurance",
+    objection: "I only want minimal coverage to save money.",
+    mindset: "Cost-conscious, risk-tolerant",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's explore coverage that protects without overspending [slow, structured tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize balance of cost and protection.",
+  },
+  {
+    id: "INS-033",
+    category: "Homeowners Insurance",
+    objection: "I don't want to deal with claims.",
+    mindset: "Overwhelmed, avoidance",
+    nlp_technique: "Anchoring Simplicity + Future Pacing",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …I'll guide you through any claims quickly and easily [slow, reassuring tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and support.",
+  },
+  {
+    id: "INS-034",
+    category: "Life Insurance",
+    objection: "I don't trust insurance agents.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …Let me show transparent options backed by real clients [slow, confident tone] …You'll feel reassured and secure [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize credibility and trust.",
+  },
+  {
+    id: "INS-035",
+    category: "Life Insurance",
+    objection: "I'm too busy to think about insurance now.",
+    mindset: "Busy, procrastinating",
+    nlp_technique: "Future Pacing + Anchoring Convenience",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can schedule a short, easy consultation [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize convenience and ease.",
+  },
+  {
+    id: "INS-036",
+    category: "Health Insurance",
+    objection: "I don't want to pay for something I may never use.",
+    mindset: "Financially cautious, risk-blind",
+    nlp_technique: "Rapport + Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Insurance provides peace of mind when the unexpected happens [slow, reassuring tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-037",
+    category: "Health Insurance",
+    objection: "I don't know which plan is right for me.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Simplification + Future Pacing",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll guide you step by step to the plan that fits best [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize guidance and clarity.",
+  },
+  {
+    id: "INS-038",
+    category: "Auto Insurance",
+    objection: "I've had claims denied before.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …Our process is clear and backed by client success stories [slow, confident tone] …You'll feel reassured and supported [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize credibility and support.",
+  },
+  {
+    id: "INS-039",
+    category: "Auto Insurance",
+    objection: "I don't drive enough to need insurance.",
+    mindset: "Risk-tolerant, cost-conscious",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Even occasional driving can have unexpected costs [slow, reassuring tone] …You'll feel secure with full coverage [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize risk awareness and protection.",
+  },
+  {
+    id: "INS-040",
+    category: "Homeowners Insurance",
+    objection: "I don't like long-term commitments.",
+    mindset: "Independent, cautious",
+    nlp_technique: "Rapport + Future Pacing + Soft Persuasion",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Let's review flexible options that suit your needs [slow, structured tone] …You'll feel in control and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize flexibility and control.",
+  },
+  {
+    id: "INS-041",
+    category: "Life Insurance",
+    objection: "I don't want to think about death or dying.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Gentle Reframing + Future Pacing",
+    nlp_response:
+      "I understand… [pause, gentle tone] …This is about protecting your loved ones and their future [slow, reassuring tone] …You'll feel peace of mind and security [assured tone].",
+    roleplay_prompt: "Gentle, calm tone, slow pace, emphasize family security and peace of mind.",
+  },
+  {
+    id: "INS-042",
+    category: "Life Insurance",
+    objection: "Insurance is too expensive for me.",
+    mindset: "Financially cautious",
+    nlp_technique: "Cost Reframing + Anchoring Value",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Let's explore affordable options that protect your family [slow, structured tone] …You'll feel secure without overspending [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize affordability and value.",
+  },
+  {
+    id: "INS-043",
+    category: "Health Insurance",
+    objection: "I don't want to deal with doctors or hospitals.",
+    mindset: "Avoidant, anxious",
+    nlp_technique: "Future Pacing + Reassurance",
+    nlp_response:
+      "I understand… [pause, calm tone] …With the right plan, your visits are smooth and stress-free [slow, reassuring tone] …You'll feel confident and supported [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize ease and support.",
+  },
+  {
+    id: "INS-044",
+    category: "Health Insurance",
+    objection: "I don't want extra paperwork.",
+    mindset: "Overwhelmed, avoidance",
+    nlp_technique: "Anchoring Simplicity + Rapport",
+    nlp_response:
+      "That's understandable… [pause, calm tone] …We handle the paperwork for you, making it easy [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and support.",
+  },
+  {
+    id: "INS-045",
+    category: "Auto Insurance",
+    objection: "I don't like dealing with agents.",
+    mindset: "Skeptical, independent",
+    nlp_technique: "Rapport + Soft Persuasion",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'm here to provide information only, with no pressure [slow, reassuring tone] …You'll feel in control [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize autonomy.",
+  },
+  {
+    id: "INS-046",
+    category: "Auto Insurance",
+    objection: "I already shop around for the best deal.",
+    mindset: "Price-conscious, independent",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's see if we can enhance your coverage or save you more money [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and options.",
+  },
+  {
+    id: "INS-047",
+    category: "Homeowners Insurance",
+    objection: "I've never needed claims before, so I don't see the point.",
+    mindset: "Risk-tolerant, complacent",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Even rare events can be costly without coverage [slow, reassuring tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-048",
+    category: "Homeowners Insurance",
+    objection: "I don't like being locked into contracts.",
+    mindset: "Independent, cautious",
+    nlp_technique: "Rapport + Flexibility Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We offer flexible terms that suit your lifestyle [slow, structured tone] …You'll feel in control and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize flexibility and control.",
+  },
+  {
+    id: "INS-049",
+    category: "Life Insurance",
+    objection: "I don't want to be pressured into a decision.",
+    mindset: "Cautious, skeptical",
+    nlp_technique: "Rapport + Soft Persuasion",
+    nlp_response:
+      "I hear you… [pause, calm tone] …You decide at your own pace, I'm just here to guide you [slow, reassuring tone] …You'll feel confident and in control [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize autonomy.",
+  },
+  {
+    id: "INS-050",
+    category: "Life Insurance",
+    objection: "I think I'm too young to worry about insurance.",
+    mindset: "Optimistic, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Starting young can lock in lower rates and protect your future [slow, reassuring tone] …You'll feel empowered and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize long-term benefits and security.",
+  },
+  {
+    id: "INS-051",
+    category: "Health Insurance",
+    objection: "I already feel healthy, so I don't need coverage.",
+    mindset: "Optimistic, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Unexpected health events can happen to anyone [slow, reassuring tone] …You'll feel secure knowing you're protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize unexpected risks and security.",
+  },
+  {
+    id: "INS-052",
+    category: "Health Insurance",
+    objection: "I'm confused by all the medical terms.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll explain everything in simple terms [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and understanding.",
+  },
+  {
+    id: "INS-053",
+    category: "Life Insurance",
+    objection: "I don't want to spend money on something I might not use.",
+    mindset: "Financially cautious, risk-blind",
+    nlp_technique: "Cost Reframing + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Think of it as investing in peace of mind for your family [slow, reassuring tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize value and peace of mind.",
+  },
+  {
+    id: "INS-054",
+    category: "Life Insurance",
+    objection: "I don't want to be reminded of death.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Gentle Reframing + Future Pacing",
+    nlp_response:
+      "I hear you… [pause, gentle tone] …This is about protecting your loved ones and ensuring their future [slow, reassuring tone] …You'll feel peace of mind and security [assured tone].",
+    roleplay_prompt: "Gentle, calm tone, slow pace, emphasize family security.",
+  },
+  {
+    id: "INS-055",
+    category: "Auto Insurance",
+    objection: "I've had bad experiences with claims in the past.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Our process is smooth and backed by client success stories [slow, confident tone] …You'll feel confident and supported [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize credibility and support.",
+  },
+  {
+    id: "INS-056",
+    category: "Auto Insurance",
+    objection: "I don't need extra coverage, my car is old.",
+    mindset: "Cost-conscious, risk-tolerant",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Even older cars can have costly repairs or accidents [slow, reassuring tone] …You'll feel protected and confident [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize protection and risk awareness.",
+  },
+  {
+    id: "INS-057",
+    category: "Homeowners Insurance",
+    objection: "I'm only concerned about natural disasters.",
+    mindset: "Selective risk perception",
+    nlp_technique: "Rapport + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can focus coverage on those key risks while still protecting your home [slow, structured tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize focused protection and peace of mind.",
+  },
+  {
+    id: "INS-058",
+    category: "Homeowners Insurance",
+    objection: "I think insurance companies are just trying to make money.",
+    mindset: "Skeptical, distrustful",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I understand… [pause, empathetic tone] …We're here to provide real protection backed by client success stories [slow, confident tone] …You'll feel reassured and informed [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize trust and credibility.",
+  },
+  {
+    id: "INS-059",
+    category: "Life Insurance",
+    objection: "I don't want to deal with complicated policies.",
+    mindset: "Overwhelmed, avoidance",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll simplify the options so you can make an easy decision [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize simplicity and confidence.",
+  },
+  {
+    id: "INS-060",
+    category: "Life Insurance",
+    objection: "I'm worried about hidden fees or surprises.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Rapport",
+    nlp_response:
+      "I understand… [pause, calm tone] …Everything will be explained clearly with no hidden fees [slow, structured tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize transparency and clarity.",
+  },
+  {
+    id: "INS-061",
+    category: "Health Insurance",
+    objection: "I've had trouble getting approvals before.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll guide you carefully and ensure smooth approvals [slow, confident tone] …You'll feel reassured and supported [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize support and credibility.",
+  },
+  {
+    id: "INS-062",
+    category: "Health Insurance",
+    objection: "I'm healthy now, I don't see the point.",
+    mindset: "Optimistic, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Insurance protects against unexpected health events [slow, reassuring tone] …You'll feel confident and prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-063",
+    category: "Auto Insurance",
+    objection: "I don't trust insurance agents to act in my best interest.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, empathetic tone] …I'll show transparent options backed by real client experiences [slow, confident tone] …You'll feel reassured and informed [assured tone].",
+    roleplay_prompt: "Empathetic, confident tone, slow pace, emphasize trust and credibility.",
+  },
+  {
+    id: "INS-064",
+    category: "Auto Insurance",
+    objection: "I don't want to overpay for coverage I might not need.",
+    mindset: "Cost-conscious, cautious",
+    nlp_technique: "Cost Reframing + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Let's tailor coverage to your exact needs [slow, structured tone] …You'll feel confident and protected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize customized coverage and value.",
+  },
+  {
+    id: "INS-065",
+    category: "Homeowners Insurance",
+    objection: "I don't think I need insurance because my neighborhood is safe.",
+    mindset: "Risk-tolerant, complacent",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Even safe neighborhoods can experience accidents or natural events [slow, reassuring tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize risk awareness and preparedness.",
+  },
+  {
+    id: "INS-066",
+    category: "Homeowners Insurance",
+    objection: "I'm concerned about paying premiums when I might not need coverage.",
+    mindset: "Financially cautious",
+    nlp_technique: "Cost Reframing + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Think of it as paying a small amount to avoid large unexpected costs [slow, reassuring tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize value and risk mitigation.",
+  },
+  {
+    id: "INS-067",
+    category: "Life Insurance",
+    objection: "I want to wait until I have a higher income.",
+    mindset: "Procrastinating, cautious",
+    nlp_technique: "Future Pacing + Cost Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Starting now can lock in lower rates and protect your family sooner [slow, reassuring tone] …You'll feel empowered and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize long-term benefits and security.",
+  },
+  {
+    id: "INS-068",
+    category: "Life Insurance",
+    objection: "I don't know if my family really needs this.",
+    mindset: "Indecisive, cautious",
+    nlp_technique: "Rapport + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …This coverage ensures they're protected if anything unexpected happens [slow, reassuring tone] …You'll feel confident and at ease [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize family protection.",
+  },
+  {
+    id: "INS-069",
+    category: "Health Insurance",
+    objection: "I'm worried about rising premiums in the future.",
+    mindset: "Cautious, skeptical",
+    nlp_technique: "Future Pacing + Cost Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can explore plans with stable premiums for long-term predictability [slow, reassuring tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize stability and predictability.",
+  },
+  {
+    id: "INS-070",
+    category: "Health Insurance",
+    objection: "I've had bad customer service experiences before.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Our team is focused on smooth, supportive service [slow, confident tone] …You'll feel reassured and confident [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize credibility and support.",
+  },
+  {
+    id: "INS-071",
+    category: "Auto Insurance",
+    objection: "I think I'm already covered enough.",
+    mindset: "Complacent, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Even small gaps in coverage can lead to big expenses [slow, reassuring tone] …You'll feel secure knowing everything is protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize gap risks and security.",
+  },
+  {
+    id: "INS-072",
+    category: "Auto Insurance",
+    objection: "I don't want to deal with paperwork.",
+    mindset: "Avoidant, overwhelmed",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll handle the paperwork and guide you step by step [slow, structured tone] …You'll feel confident and stress-free [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize ease and support.",
+  },
+  {
+    id: "INS-073",
+    category: "Homeowners Insurance",
+    objection: "I don't want to pay more than I need to.",
+    mindset: "Cost-conscious, cautious",
+    nlp_technique: "Cost Reframing + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can customize coverage to your exact needs while keeping costs reasonable [slow, reassuring tone] …You'll feel confident and protected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and customization.",
+  },
+  {
+    id: "INS-074",
+    category: "Homeowners Insurance",
+    objection: "I don't think I need extra coverage for rare events.",
+    mindset: "Risk-tolerant, selective",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Rare events can happen unexpectedly, but coverage ensures you're prepared [slow, reassuring tone] …You'll feel secure and confident [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize preparedness and security.",
+  },
+  {
+    id: "INS-075",
+    category: "Life Insurance",
+    objection: "I'm not comfortable making long-term commitments.",
+    mindset: "Avoidant, cautious",
+    nlp_technique: "Rapport + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Starting now can lock in benefits and lower rates for the future [slow, reassuring tone] …You'll feel empowered and secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize long-term benefits and empowerment.",
+  },
+  {
+    id: "INS-076",
+    category: "Life Insurance",
+    objection: "I'm worried my family won't understand the policy.",
+    mindset: "Concerned, cautious",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll break it down in simple terms so everyone understands [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and understanding.",
+  },
+  {
+    id: "INS-077",
+    category: "Health Insurance",
+    objection: "I don't want my premiums to go up every year.",
+    mindset: "Financially cautious, skeptical",
+    nlp_technique: "Cost Anchoring + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can explore plans with predictable premiums [slow, reassuring tone] …You'll feel secure and in control [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize stability and control.",
+  },
+  {
+    id: "INS-078",
+    category: "Health Insurance",
+    objection: "I've been denied coverage before.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Our team specializes in finding plans that approve clients efficiently [slow, confident tone] …You'll feel reassured and supported [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize credibility and support.",
+  },
+  {
+    id: "INS-079",
+    category: "Auto Insurance",
+    objection: "I don't think I'll need insurance because I'm a safe driver.",
+    mindset: "Optimistic, risk-blind",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Even the safest drivers face unexpected accidents [slow, reassuring tone] …You'll feel secure knowing you're protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize unpredictability and protection.",
+  },
+  {
+    id: "INS-080",
+    category: "Auto Insurance",
+    objection: "I'm just comparing rates for now.",
+    mindset: "Indecisive, cautious",
+    nlp_technique: "Rapport + Anchoring Value",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll help you compare options so you see true value, not just price [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize comparison and value.",
+  },
+  {
+    id: "INS-081",
+    category: "Homeowners Insurance",
+    objection: "I'm worried about filing claims being difficult.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Our process is designed for easy, stress-free claims [slow, confident tone] …You'll feel reassured and supported [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize ease and support.",
+  },
+  {
+    id: "INS-082",
+    category: "Homeowners Insurance",
+    objection: "I think I'm already covered under my mortgage.",
+    mindset: "Complacent, risk-blind",
+    nlp_technique: "Gap Awareness + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Mortgage coverage often doesn't cover everything, so extra protection is important [slow, reassuring tone] …You'll feel fully secure [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize coverage gaps and full protection.",
+  },
+  {
+    id: "INS-083",
+    category: "Life Insurance",
+    objection: "I'm too young to think about life insurance.",
+    mindset: "Optimistic, procrastinating",
+    nlp_technique: "Future Pacing + Cost Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Starting young locks in lower rates and long-term security [slow, reassuring tone] …You'll feel empowered and protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize early advantage and security.",
+  },
+  {
+    id: "INS-084",
+    category: "Life Insurance",
+    objection: "I don't want to tie up money I might need later.",
+    mindset: "Financially cautious",
+    nlp_technique: "Cost Reframing + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Plans can be tailored to provide flexibility while protecting your family [slow, reassuring tone] …You'll feel confident and secure [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize flexibility and security.",
+  },
+  {
+    id: "INS-085",
+    category: "Health Insurance",
+    objection: "I don't know what plan is right for me.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Rapport + Simplification",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll guide you step by step so you can make the right choice [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize guidance and clarity.",
+  },
+  {
+    id: "INS-086",
+    category: "Health Insurance",
+    objection: "I'm worried about coverage exclusions.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Future Pacing",
+    nlp_response:
+      "I understand… [pause, calm tone] …I'll walk through all exclusions so you know exactly what's covered [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize transparency and clarity.",
+  },
+  {
+    id: "INS-087",
+    category: "Auto Insurance",
+    objection: "I'm worried about being penalized for small claims.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Reframing",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can select coverage that handles minor claims efficiently [slow, reassuring tone] …You'll feel confident and protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize efficient handling of minor claims.",
+  },
+  {
+    id: "INS-088",
+    category: "Auto Insurance",
+    objection: "I'm unsure if I need comprehensive coverage.",
+    mindset: "Indecisive, cautious",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …Comprehensive coverage protects against unexpected events like theft or natural damage [slow, reassuring tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize protection and preparedness.",
+  },
+  {
+    id: "INS-089",
+    category: "Homeowners Insurance",
+    objection: "I think my landlord's insurance covers everything.",
+    mindset: "Complacent, risk-blind",
+    nlp_technique: "Gap Awareness + Future Pacing",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Landlord coverage usually doesn't protect your belongings or liability [slow, reassuring tone] …You'll feel fully secure with the right coverage [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize personal coverage gaps.",
+  },
+  {
+    id: "INS-090",
+    category: "Homeowners Insurance",
+    objection: "I'm concerned about rising property values affecting premiums.",
+    mindset: "Financially cautious, skeptical",
+    nlp_technique: "Future Pacing + Cost Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can tailor coverage to match current and future value without surprises [slow, structured tone] …You'll feel secure and in control [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize tailored coverage and control.",
+  },
+  {
+    id: "INS-091",
+    category: "Life Insurance",
+    objection: "I don't want to think about death yet.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Gentle Reframing + Future Pacing",
+    nlp_response:
+      "I hear you… [pause, gentle tone] …This is about ensuring your family's security if the unexpected happens [slow, reassuring tone] …You'll feel peace of mind and control [assured tone].",
+    roleplay_prompt: "Gentle, calm tone, slow pace, emphasize family security.",
+  },
+  {
+    id: "INS-092",
+    category: "Life Insurance",
+    objection: "I'm unsure about the right policy type.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Rapport + Simplification",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll guide you through term, whole, and universal options simply [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize guidance and clarity.",
+  },
+  {
+    id: "INS-093",
+    category: "Health Insurance",
+    objection: "I'm worried I won't understand my benefits.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Simplification + Rapport",
+    nlp_response:
+      "I understand… [pause, calm tone] …I'll explain every detail in plain language [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and understanding.",
+  },
+  {
+    id: "INS-094",
+    category: "Health Insurance",
+    objection: "I'm concerned about hidden fees or co-pays.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Reassurance",
+    nlp_response:
+      "I hear you… [pause, calm tone] …I'll detail all costs upfront so there are no surprises [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize transparency and clarity.",
+  },
+  {
+    id: "INS-095",
+    category: "Auto Insurance",
+    objection: "I don't want to switch providers unless necessary.",
+    mindset: "Cautious, loyal",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can explore what makes sense for you, ensuring you only switch if it brings real benefits [slow, reassuring tone] …You'll feel confident and in control [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize informed choice and control.",
+  },
+  {
+    id: "INS-096",
+    category: "Homeowners Insurance",
+    objection: "I'm worried about natural disasters not being fully covered.",
+    mindset: "Cautious, risk-aware",
+    nlp_technique: "Future Pacing + Risk Awareness",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can customize coverage for floods, earthquakes, and storms [slow, reassuring tone] …You'll feel confident and fully protected [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize customized protection.",
+  },
+  {
+    id: "INS-097",
+    category: "Life Insurance",
+    objection: "I'm not sure if I need insurance since I'm single.",
+    mindset: "Optimistic, independent",
+    nlp_technique: "Future Pacing + Legacy Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …Life insurance can cover debts, final expenses, and future planning [slow, reassuring tone] …You'll feel secure and in control [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize security and planning.",
+  },
+  {
+    id: "INS-098",
+    category: "Health Insurance",
+    objection: "I don't want to switch from my current doctor network.",
+    mindset: "Cautious, loyal",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can find plans that keep your preferred doctors while improving coverage [slow, structured tone] …You'll feel confident and cared for [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize continuity of care.",
+  },
+  {
+    id: "INS-099",
+    category: "Auto Insurance",
+    objection: "I don't want to pay higher rates for coverage I might not need.",
+    mindset: "Cost-conscious, cautious",
+    nlp_technique: "Cost Reframing + Risk Awareness",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can tailor coverage to your exact needs, keeping costs reasonable [slow, reassuring tone] …You'll feel secure and in control [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize tailored coverage and cost control.",
+  },
+  {
+    id: "INS-100",
+    category: "Homeowners Insurance",
+    objection: "I'm worried claims will take too long to process.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …Our claims process is designed for speed and transparency [slow, confident tone] …You'll feel reassured and supported [assured tone].",
+    roleplay_prompt: "Calm, confident tone, slow pace, emphasize fast, transparent claims process.",
+  },
+]
+
+interface InsuranceObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function InsuranceObjectionHandling({ userData }: InsuranceObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedObjection, setSelectedObjection] = useState<any>(null)
+
+  const filteredObjections = objectionData.filter(
+    (obj) =>
+      obj.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.nlp_technique.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Insurance Objection Handling</h1>
+          <p className="text-sm text-muted-foreground mb-4">
+            Master insurance sales objections with proven NLP techniques and roleplay scenarios
+          </p>
+          <Input
+            placeholder="Search objections, categories, or NLP techniques..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-md"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto">
+          {selectedObjection ? (
+            <div className="space-y-4">
+              <Button variant="outline" onClick={() => setSelectedObjection(null)}>
+                ← Back to List
+              </Button>
+              <Card className="p-6">
+                <div className="space-y-4">
+                  <div>
+                    <Badge className="mb-2">{selectedObjection.category}</Badge>
+                    <h2 className="text-2xl font-bold">{selectedObjection.objection}</h2>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Prospect Mindset:</h3>
+                    <p className="text-muted-foreground">{selectedObjection.mindset}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Technique:</h3>
+                    <Badge variant="secondary">{selectedObjection.nlp_technique}</Badge>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Response:</h3>
+                    <p className="text-foreground leading-relaxed">{selectedObjection.nlp_response}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Roleplay Prompt:</h3>
+                    <p className="text-muted-foreground italic">{selectedObjection.roleplay_prompt}</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredObjections.map((objection) => (
+                <Card
+                  key={objection.id}
+                  className="p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedObjection(objection)}
+                >
+                  <Badge className="mb-2">{objection.category}</Badge>
+                  <h3 className="font-semibold mb-2">{objection.objection}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">{objection.mindset}</p>
+                  <Badge variant="secondary" className="text-xs">
+                    {objection.nlp_technique}
+                  </Badge>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
