@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* LIGHT MODE - PREMIUM COACHING PALETTE */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
@@ -14,44 +14,52 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 0 0% 100%;
-  --foreground: 220 13% 13%;
-  --border: 220 13% 91%;
+  /* Warm cream/beige instead of stark white - feels premium */
+  --background: 35 25% 97%;
+  --foreground: 240 15% 12%;
+  --border: 35 15% 88%;
 
-  --card: 220 13% 98%;
-  --card-foreground: 220 13% 13%;
-  --card-border: 220 13% 93%;
+  /* Soft warm cards with subtle depth */
+  --card: 35 30% 99%;
+  --card-foreground: 240 15% 12%;
+  --card-border: 35 15% 90%;
 
-  --sidebar: 220 13% 96%;
-  --sidebar-foreground: 220 13% 13%;
-  --sidebar-border: 220 13% 90%;
-  --sidebar-primary: 217 91% 35%;
-  --sidebar-primary-foreground: 217 91% 98%;
-  --sidebar-accent: 220 13% 92%;
-  --sidebar-accent-foreground: 220 13% 13%;
-  --sidebar-ring: 217 91% 35%;
+  /* Rich deep navy sidebar - luxury feel */
+  --sidebar: 235 40% 15%;
+  --sidebar-foreground: 35 20% 95%;
+  --sidebar-border: 235 35% 20%;
+  --sidebar-primary: 45 90% 55%;
+  --sidebar-primary-foreground: 240 20% 10%;
+  --sidebar-accent: 235 35% 22%;
+  --sidebar-accent-foreground: 35 20% 95%;
+  --sidebar-ring: 45 90% 55%;
 
-  --popover: 220 13% 94%;
-  --popover-foreground: 220 13% 13%;
-  --popover-border: 220 13% 88%;
+  /* Popover with warmth */
+  --popover: 35 25% 96%;
+  --popover-foreground: 240 15% 12%;
+  --popover-border: 35 15% 86%;
 
-  --primary: 217 91% 35%;
-  --primary-foreground: 217 91% 98%;
+  /* Premium gold/amber primary - executive coaching color */
+  --primary: 45 90% 55%;
+  --primary-foreground: 240 20% 10%;
 
-  --secondary: 220 13% 90%;
-  --secondary-foreground: 220 13% 13%;
+  /* Warm secondary tones */
+  --secondary: 35 20% 88%;
+  --secondary-foreground: 240 15% 12%;
 
-  --muted: 220 8% 92%;
-  --muted-foreground: 220 8% 35%;
+  /* Sophisticated muted tones */
+  --muted: 35 15% 90%;
+  --muted-foreground: 240 10% 40%;
 
-  --accent: 220 10% 88%;
-  --accent-foreground: 220 10% 13%;
+  /* Rich accent - deep emerald/teal for trust */
+  --accent: 175 60% 45%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 84% 98%;
+  --destructive: 0 84% 50%;
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 220 13% 80%;
-  --ring: 217 91% 35%;
+  --input: 35 15% 85%;
+  --ring: 45 90% 55%;
 
   --chart-1: 217 91% 35%;
   --chart-2: 173 80% 30%;
@@ -115,44 +123,52 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 220 13% 9%;
-  --foreground: 220 13% 95%;
-  --border: 220 13% 18%;
+  /* Rich charcoal background - not pure black, more premium */
+  --background: 240 15% 8%;
+  --foreground: 35 15% 92%;
+  --border: 240 12% 18%;
 
-  --card: 220 13% 11%;
-  --card-foreground: 220 13% 95%;
-  --card-border: 220 13% 16%;
+  /* Elevated dark cards with depth */
+  --card: 240 15% 11%;
+  --card-foreground: 35 15% 92%;
+  --card-border: 240 12% 16%;
 
-  --sidebar: 220 13% 13%;
-  --sidebar-foreground: 220 13% 95%;
-  --sidebar-border: 220 13% 19%;
-  --sidebar-primary: 217 91% 35%;
-  --sidebar-primary-foreground: 217 91% 98%;
-  --sidebar-accent: 220 13% 17%;
-  --sidebar-accent-foreground: 220 13% 95%;
-  --sidebar-ring: 217 91% 45%;
+  /* Deep navy sidebar with luxury feel */
+  --sidebar: 235 40% 10%;
+  --sidebar-foreground: 35 15% 92%;
+  --sidebar-border: 235 35% 15%;
+  --sidebar-primary: 45 90% 60%;
+  --sidebar-primary-foreground: 240 20% 8%;
+  --sidebar-accent: 235 35% 16%;
+  --sidebar-accent-foreground: 35 15% 92%;
+  --sidebar-ring: 45 90% 60%;
 
-  --popover: 220 13% 15%;
-  --popover-foreground: 220 13% 95%;
-  --popover-border: 220 13% 21%;
+  /* Dark mode popovers */
+  --popover: 240 15% 13%;
+  --popover-foreground: 35 15% 92%;
+  --popover-border: 240 12% 20%;
 
-  --primary: 217 91% 35%;
-  --primary-foreground: 217 91% 98%;
+  /* Premium gold primary - glows in dark mode */
+  --primary: 45 90% 60%;
+  --primary-foreground: 240 20% 8%;
 
-  --secondary: 220 13% 19%;
-  --secondary-foreground: 220 13% 95%;
+  /* Warm dark secondary */
+  --secondary: 240 10% 18%;
+  --secondary-foreground: 35 15% 92%;
 
-  --muted: 220 8% 17%;
-  --muted-foreground: 220 8% 75%;
+  /* Dark muted tones */
+  --muted: 240 8% 16%;
+  --muted-foreground: 240 8% 70%;
 
-  --accent: 220 10% 20%;
-  --accent-foreground: 220 10% 95%;
+  /* Rich emerald accent for dark mode */
+  --accent: 175 60% 50%;
+  --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 84% 35%;
-  --destructive-foreground: 0 84% 98%;
+  --destructive: 0 84% 55%;
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 220 13% 30%;
-  --ring: 217 91% 45%;
+  --input: 240 12% 22%;
+  --ring: 45 90% 60%;
 
   --chart-1: 217 91% 55%;
   --chart-2: 173 80% 50%;
