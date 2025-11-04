@@ -114,7 +114,25 @@ Preferred communication style: Simple, everyday language.
   - "I'm Just Looking" (Real Estate)
   - Each scenario features scored responses (max 2215 points), branching conversation paths, letter grades (A-F), final outcomes, and personalized coach feedback
 - **Recording** - Practice session recording with playback capabilities
-- **Teleprompter** - Auto-scrolling script practice with adjustable speed and font size
+- **Teleprompter (Sofia - AI Call Assistant) (NEW!)** - Comprehensive real-time call assistance tool with:
+  - **Setup View**: Pre-call planning with contact info, context, goals, and topics
+  - **AI-Powered Suggestions**: Generate talking points, follow-up questions, and objection previews
+  - **Translucent Overlay Mode**: Floating 500px window with 30-100% opacity for screen sharing invisibility
+  - **Three-Tab Interface**:
+    - Say Tab: AI suggestions, knowledge base (pricing/features/competitors/case studies), call checklist
+    - People Tab: Person/company search with meeting history, topics discussed, promises made
+    - Notes Tab: Free-form notes with auto-save, call outcome selection
+  - **Call Timer**: Start/pause/stop with MM:SS display and live/paused badge
+  - **Call Checklist**: Track objectives (discuss pricing, address concerns, schedule follow-up, send proposal)
+  - **Outcome Tracking**: End calls with Won/Lost/Follow-up/Discovery outcomes
+  - **Auto-Save**: Notes and checklist automatically saved every 5 seconds
+  - **AI Call Summary**: Auto-generated summary with key topics, action items, promises, next steps
+  - **Save to Journal**: Call sessions automatically saved to journal with full context
+  - **Font Size Control**: 4 sizes (small/medium/large/extra-large)
+  - **Auto-Scroll**: Adjustable speed (off/slow/medium/fast) for talking points
+  - **Minimize Mode**: Collapse to header bar to reduce screen space
+  - **Script Templates**: 6 default templates (cold call, discovery, follow-up, demo, closing, industry-specific)
+  - **Quick Phrases Library**: 18 pre-built phrases for openers, transitions, objections, closing, follow-up
 - **Million Dollar Play** - Framework teaching based on Alex Hormozi's principles (Dream Outcome, Perceived Likelihood, Time Delay, Effort & Sacrifice)
 - **NLP Voice Training** - Voice analysis for pace, clarity, confidence, tone, and filler words
 - **NLP Objections** - 555+ objections across 6 industries with Classic/Modern/Hybrid response frameworks

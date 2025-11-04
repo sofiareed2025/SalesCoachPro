@@ -148,17 +148,15 @@ export default function Teleprompter() {
   const generateSuggestions = async () => {
     setIsGenerating(true);
     try {
-      const response = await apiRequest<any>("/api/teleprompter/suggestions", {
-        method: "POST",
-        body: JSON.stringify({
-          contactName,
-          contactTitle,
-          contactCompany,
-          callContext,
-          goals,
-          topics: topics.split(",").map(t => t.trim())
-        })
+      const res = await apiRequest("POST", "/api/teleprompter/suggestions", {
+        contactName,
+        contactTitle,
+        contactCompany,
+        callContext,
+        goals,
+        topics: topics.split(",").map(t => t.trim())
       });
+      const response = await res.json();
       setAiSuggestions(response);
       toast({
         title: "Success",
@@ -178,10 +176,8 @@ export default function Teleprompter() {
   const searchPerson = async () => {
     setIsSearching(true);
     try {
-      const response = await apiRequest<PersonProfile>("/api/teleprompter/person-search", {
-        method: "POST",
-        body: JSON.stringify({ name: searchName })
-      });
+      const res = await apiRequest("POST", "/api/teleprompter/person-search", { name: searchName });
+      const response = await res.json();
       setPersonProfile(response);
     } catch (error) {
       toast({
@@ -196,18 +192,16 @@ export default function Teleprompter() {
   
   const startCall = async () => {
     try {
-      const response = await apiRequest<TeleprompterSession>("/api/teleprompter/sessions", {
-        method: "POST",
-        body: JSON.stringify({
-          contactName,
-          contactTitle,
-          contactCompany,
-          callContext,
-          aiSuggestions,
-          checklist,
-          notes: ""
-        })
+      const res = await apiRequest("POST", "/api/teleprompter/sessions", {
+        contactName,
+        contactTitle,
+        contactCompany,
+        callContext,
+        aiSuggestions,
+        checklist,
+        notes: ""
       });
+      const response = await res.json();
       setSessionId(response.id);
       setIsCallActive(true);
       setIsOverlayMode(true);
@@ -227,13 +221,11 @@ export default function Teleprompter() {
   const updateSession = useMutation({
     mutationFn: async (updates: Partial<TeleprompterSession>) => {
       if (!sessionId) return;
-      return apiRequest(`/api/teleprompter/sessions/${sessionId}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          ...updates,
-          callDuration
-        })
+      const res = await apiRequest("PATCH", `/api/teleprompter/sessions/${sessionId}`, {
+        ...updates,
+        callDuration
       });
+      return await res.json();
     }
   });
   
@@ -252,11 +244,8 @@ export default function Teleprompter() {
     setIsCallActive(false);
     
     try {
-      await apiRequest(`/api/teleprompter/sessions/${sessionId}/complete`, {
-        method: "POST",
-        body: JSON.stringify({
-          saveToJournal: true
-        })
+      await apiRequest("POST", `/api/teleprompter/sessions/${sessionId}/complete`, {
+        saveToJournal: true
       });
       
       if (outcome) {
