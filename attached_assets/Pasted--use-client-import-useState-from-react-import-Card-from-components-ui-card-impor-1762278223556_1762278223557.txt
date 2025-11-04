@@ -1,0 +1,950 @@
+"use client"
+
+import { useState } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, Filter } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+const objectionData = [
+  {
+    id: "SO-P-001",
+    category: "Price",
+    industry: "Solar Sales",
+    objection: "Solar panels are too expensive.",
+    buyer_mindset: "Focused on upfront cost, unaware of long-term savings and incentives.",
+    classic_response:
+      "I understand — solar can seem like a big investment upfront. Many clients quickly see how incentives and energy savings make it pay off within a few years.",
+    modern_response:
+      "Totally fair — upfront cost can shock people. But if we run the numbers, you'll see it actually saves thousands over time.",
+    hybrid_response:
+      "I get that — the sticker price can feel high. Factoring in tax credits, rebates, and energy savings, most homeowners see positive returns in 3–5 years. Want me to show you?",
+    text_roleplay_prompt: "You're a homeowner worried about cost. Say: 'Solar panels are too expensive.'",
+    voice_roleplay_prompt: "Solar panels cost too much — I don't think I can afford that.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["price", "ROI", "rebates", "incentives"],
+  },
+  {
+    id: "SO-T-002",
+    category: "Timing",
+    industry: "Solar Sales",
+    objection: "I want to wait until next year to install.",
+    buyer_mindset: "Hesitant, postponing decision despite savings opportunities.",
+    classic_response: "That's reasonable. May I show you the savings you could miss by waiting?",
+    modern_response: "Waiting is fine, but delays cost money. Installing now locks in energy savings immediately.",
+    hybrid_response:
+      "I understand waiting. But each month you wait is extra cost. Let me show you the savings if we start now.",
+    text_roleplay_prompt: "Act like a homeowner delaying decision. Say: 'I want to wait until next year.'",
+    voice_roleplay_prompt: "I'd rather wait until next year for solar installation.",
+    difficulty: 3,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["timing", "delay", "savings"],
+  },
+  {
+    id: "SO-TR-003",
+    category: "Trust",
+    industry: "Solar Sales",
+    objection: "I don't trust solar companies.",
+    buyer_mindset: "Fear of scams or low-quality installation.",
+    classic_response:
+      "I understand. Many clients felt the same until they saw our verified installations and guarantees.",
+    modern_response:
+      "Totally fair — I'll show you proof of our work and client testimonials. Trust is earned, not assumed.",
+    hybrid_response:
+      "I get it. Let me show you our verified projects, warranties, and client stories to prove reliability.",
+    text_roleplay_prompt: "Act like a skeptical homeowner. Say: 'I don't trust solar companies.'",
+    voice_roleplay_prompt: "I don't trust solar companies — how do I know you're reliable?",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Prospecting",
+    tags: ["trust", "credibility", "warranty"],
+  },
+  {
+    id: "SO-N-004",
+    category: "Need",
+    industry: "Solar Sales",
+    objection: "We're not sure we need solar.",
+    buyer_mindset: "Uncertain about energy savings or benefits.",
+    classic_response: "That's okay — let's review your current energy usage and see if solar can help you save.",
+    modern_response: "No problem — I can show you the numbers and how solar could lower your bills.",
+    hybrid_response:
+      "I understand. Let's look at your energy usage and savings potential so you can decide if solar is right for you.",
+    text_roleplay_prompt: "Act unsure about solar. Say: 'We're not sure we need solar.'",
+    voice_roleplay_prompt: "We're not really sure if solar is worth it for us.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["need", "ROI", "energy savings"],
+  },
+  {
+    id: "SO-F-005",
+    category: "Feature",
+    industry: "Solar Sales",
+    objection: "I heard solar panels don't last that long.",
+    buyer_mindset: "Concerns about durability and maintenance.",
+    classic_response:
+      "I understand. Most modern solar panels last 25–30 years with minimal maintenance, and we provide warranties to back it up.",
+    modern_response: "True, panels do age, but with high-quality brands, you're looking at decades of reliable energy.",
+    hybrid_response:
+      "I get that concern. Our panels come with 25-year warranties, proven longevity, and low maintenance. Let me show you the specs.",
+    text_roleplay_prompt: "Ask about panel lifespan. Say: 'I heard solar panels don't last that long.'",
+    voice_roleplay_prompt: "Do solar panels really last long enough to be worth it?",
+    difficulty: 3,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["durability", "maintenance", "feature"],
+  },
+  {
+    id: "SO-A-006",
+    category: "Authority",
+    industry: "Solar Sales",
+    objection: "I need to discuss with my spouse before deciding.",
+    buyer_mindset: "Decision-making shared with partner; wants to feel inclusive.",
+    classic_response:
+      "Of course — it's important you both feel comfortable. Would you like me to provide a summary for your discussion?",
+    modern_response: "Absolutely, let's get your spouse involved so you both can see the numbers and benefits.",
+    hybrid_response:
+      "I understand. I can create a simple breakdown to review together so you can make an informed decision.",
+    text_roleplay_prompt: "Act like you need your spouse's approval. Say: 'I need to discuss with my spouse.'",
+    voice_roleplay_prompt: "I need to talk to my spouse before making any decision.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["authority", "decision", "partner"],
+  },
+  {
+    id: "SO-P-007",
+    category: "Price",
+    industry: "Solar Sales",
+    objection: "The monthly payments are still too high.",
+    buyer_mindset: "Concerned about cash flow despite financing options.",
+    classic_response: "I understand. Let's look at alternative financing plans that could fit your budget.",
+    modern_response:
+      "Fair point — we have several options that lower monthly payments while still getting solar installed.",
+    hybrid_response:
+      "I get it. We can review different financing options that reduce monthly costs without compromising system quality.",
+    text_roleplay_prompt: "Express concern about monthly payments. Say: 'The payments are too high.'",
+    voice_roleplay_prompt: "The monthly cost for solar is more than I can manage right now.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["price", "payment", "financing"],
+  },
+  {
+    id: "SO-T-008",
+    category: "Timing",
+    industry: "Solar Sales",
+    objection: "I'm busy this month; can we wait?",
+    buyer_mindset: "Overwhelmed, delaying decision due to schedule, not interest.",
+    classic_response: "I understand. Let's schedule a quick session when it's convenient for you.",
+    modern_response: "No worries — we can plan for a short consultation next month that fits your schedule.",
+    hybrid_response: "I get it. Timing is key — we can find a quick meeting that won't disrupt your busy month.",
+    text_roleplay_prompt: "Say you're too busy. 'I'm busy this month; can we wait?'",
+    voice_roleplay_prompt: "I don't have time this month; can we postpone?",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "schedule", "delay"],
+  },
+  {
+    id: "SO-TR-009",
+    category: "Trust",
+    industry: "Solar Sales",
+    objection: "I heard solar companies don't honor warranties.",
+    buyer_mindset: "Fear of companies not fulfilling promises.",
+    classic_response:
+      "I understand your concern. We provide clear warranty documentation and have verified client feedback.",
+    modern_response: "That's valid — I'll show you warranty proof and past client experiences to give confidence.",
+    hybrid_response:
+      "I get it. Here's how our warranties work and examples of clients who relied on them successfully.",
+    text_roleplay_prompt: "Express distrust in warranties. Say: 'I heard companies don't honor warranties.'",
+    voice_roleplay_prompt: "I'm skeptical that your warranty will actually be honored.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Prospecting",
+    tags: ["trust", "warranty", "credibility"],
+  },
+  {
+    id: "SO-N-010",
+    category: "Need",
+    industry: "Solar Sales",
+    objection: "We already pay a low electricity bill; not sure if solar is worth it.",
+    buyer_mindset: "Believes current costs are acceptable, underestimates solar savings.",
+    classic_response: "That's fair. Let's calculate potential savings over 20 years to see the real benefit.",
+    modern_response: "Makes sense. I can show how even low bills can be reduced further with solar.",
+    hybrid_response:
+      "I understand. Let's run the numbers — you might be surprised at long-term savings even with low current bills.",
+    text_roleplay_prompt: "Express doubt about solar savings. Say: 'We already pay a low electricity bill.'",
+    voice_roleplay_prompt: "Our electric bills are already low — I'm not sure solar will help.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["need", "ROI", "cost savings"],
+  },
+  {
+    id: "SO-F-011",
+    category: "Feature",
+    industry: "Solar Sales",
+    objection: "I heard panels don't work well in cloudy areas.",
+    buyer_mindset: "Concerned about efficiency in their geographic area.",
+    classic_response:
+      "Modern panels are efficient even in partial sunlight. We can model expected production for your location.",
+    modern_response: "True, sunlight affects output, but technology today maximizes energy even in clouds.",
+    hybrid_response: "I get it. Let's look at your local sunlight data and projected output with modern panels.",
+    text_roleplay_prompt: "Ask about cloudy day performance. 'I heard panels don't work well in cloudy areas.'",
+    voice_roleplay_prompt: "Do solar panels really work in areas with lots of clouds?",
+    difficulty: 3,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["feature", "efficiency", "location"],
+  },
+  {
+    id: "SO-A-012",
+    category: "Authority",
+    industry: "Solar Sales",
+    objection: "I need my financial advisor's approval before moving forward.",
+    buyer_mindset: "Delegates decision to trusted financial expert.",
+    classic_response: "That's smart. I can provide a detailed proposal for your advisor to review.",
+    modern_response: "Absolutely — I'll prepare a clear breakdown your advisor can approve quickly.",
+    hybrid_response:
+      "I understand. Let's create a summary for your advisor so you can make an informed decision together.",
+    text_roleplay_prompt: "Mention needing advisor approval. 'I need my financial advisor's approval.'",
+    voice_roleplay_prompt: "I'll need to run this by my financial advisor before deciding.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["authority", "advisor", "decision"],
+  },
+  {
+    id: "SO-P-013",
+    category: "Price",
+    industry: "Solar Sales",
+    objection: "I can get cheaper panels elsewhere.",
+    buyer_mindset: "Comparison shopping; focused on lowest cost over value.",
+    classic_response: "I understand. Let's review total system value, warranties, and savings to compare fairly.",
+    modern_response: "Cheaper is tempting — but let's consider quality, efficiency, and long-term ROI.",
+    hybrid_response:
+      "I get that. Price matters, but value, warranties, and efficiency should guide the choice — let me show the numbers.",
+    text_roleplay_prompt: "Compare pricing. 'I can get cheaper panels elsewhere.'",
+    voice_roleplay_prompt: "I saw cheaper solar panels online — why should I go with you?",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["price", "comparison", "value"],
+  },
+  {
+    id: "SO-T-014",
+    category: "Timing",
+    industry: "Solar Sales",
+    objection: "I want to wait for government incentives to increase.",
+    buyer_mindset: "Looking for future financial advantage, delaying decision.",
+    classic_response: "That makes sense. I can show what incentives exist now and potential changes coming.",
+    modern_response:
+      "Waiting for incentives is reasonable, but current offers are strong — you could miss immediate savings.",
+    hybrid_response: "I understand. Let's review current incentives and forecast to help you decide the best time.",
+    text_roleplay_prompt: "Mention waiting for incentives. 'I want to wait for government incentives.'",
+    voice_roleplay_prompt: "I'm thinking of waiting for higher government incentives before installing.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["timing", "incentives", "financial"],
+  },
+  {
+    id: "SO-TR-015",
+    category: "Trust",
+    industry: "Solar Sales",
+    objection: "I've heard of companies disappearing after installation.",
+    buyer_mindset: "Fear of abandonment or poor support after purchase.",
+    classic_response:
+      "I understand your concern. Our company has been serving clients for X years, and we offer ongoing support.",
+    modern_response: "That's valid — let me show you our track record, client reviews, and service commitments.",
+    hybrid_response: "I get it. Our long-standing clients and service guarantees ensure you won't be left unsupported.",
+    text_roleplay_prompt: "Express concern about company reliability. 'Companies disappear after installation.'",
+    voice_roleplay_prompt: "I've heard companies install panels and then vanish — how do I know you won't?",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Prospecting",
+    tags: ["trust", "support", "credibility"],
+  },
+  {
+    id: "SO-N-016",
+    category: "Need",
+    industry: "Solar Sales",
+    objection: "Our roof might not be suitable for solar panels.",
+    buyer_mindset: "Worried about roof condition, orientation, or space.",
+    classic_response: "Let's have a professional assessment — most roofs are suitable or can be adjusted.",
+    modern_response: "Many roofs work fine; we can evaluate yours and propose the best setup.",
+    hybrid_response:
+      "I understand your concern. We'll inspect your roof and design a system that maximizes efficiency.",
+    text_roleplay_prompt: "Express concern about roof suitability. 'Our roof might not be suitable.'",
+    voice_roleplay_prompt: "I'm not sure my roof can support solar panels.",
+    difficulty: 3,
+    emotion_tone: "Curious",
+    sales_stage: "Prospecting",
+    tags: ["need", "roof", "assessment"],
+  },
+  {
+    id: "SO-F-017",
+    category: "Feature",
+    industry: "Solar Sales",
+    objection: "I heard panels don't work well in hot climates.",
+    buyer_mindset: "Worried about efficiency loss in heat.",
+    classic_response: "Modern panels are tested for high temperatures — efficiency loss is minimal.",
+    modern_response: "True, heat slightly affects output, but current panels are designed for hot climates.",
+    hybrid_response: "I get it. Let's review your climate data and expected panel performance.",
+    text_roleplay_prompt: "Ask about heat impact. 'Panels don't work well in hot climates.'",
+    voice_roleplay_prompt: "Will solar panels work in really hot weather?",
+    difficulty: 3,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["feature", "efficiency", "climate"],
+  },
+  {
+    id: "SO-A-018",
+    category: "Authority",
+    industry: "Solar Sales",
+    objection: "I need to get approval from my HOA.",
+    buyer_mindset: "HOA rules influence decision; doesn't want conflict.",
+    classic_response: "We can provide documentation and design plans for HOA approval.",
+    modern_response: "Absolutely — we'll make it easy to get HOA approval with proper paperwork.",
+    hybrid_response: "I understand. We'll prepare all required documentation so your HOA can approve quickly.",
+    text_roleplay_prompt: "Mention needing HOA approval. 'I need to get approval from my HOA.'",
+    voice_roleplay_prompt: "I need to check with my HOA before installing solar.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["authority", "HOA", "approval"],
+  },
+  {
+    id: "SO-P-019",
+    category: "Price",
+    industry: "Solar Sales",
+    objection: "I can't justify spending so much right now.",
+    buyer_mindset: "Immediate cost feels high compared to perceived benefit.",
+    classic_response: "I understand. Let's break down ROI and savings over time — you may be surprised.",
+    modern_response: "Makes sense — let's see how the investment pays for itself in a few years.",
+    hybrid_response:
+      "I get it. When we factor in incentives and energy savings, most homeowners see a positive return quickly.",
+    text_roleplay_prompt: "Express financial hesitation. 'I can't justify spending so much.'",
+    voice_roleplay_prompt: "It feels too expensive right now to invest in solar.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["price", "ROI", "finances"],
+  },
+  {
+    id: "SO-T-020",
+    category: "Timing",
+    industry: "Solar Sales",
+    objection: "Maybe I should wait for better technology.",
+    buyer_mindset: "Fears current tech will become obsolete soon.",
+    classic_response: "Technology evolves, but current panels are highly efficient and proven.",
+    modern_response:
+      "That's reasonable. Current technology delivers reliable savings now; waiting may not yield much improvement.",
+    hybrid_response: "I understand. Current panels are excellent; waiting may delay your savings without major gains.",
+    text_roleplay_prompt: "Express desire to wait for better tech. 'Maybe I should wait for better technology.'",
+    voice_roleplay_prompt: "I'm thinking of waiting until newer solar panels come out.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["timing", "technology", "delay"],
+  },
+  {
+    id: "SO-TR-021",
+    category: "Trust",
+    industry: "Solar Sales",
+    objection: "I'm worried about hidden fees in the contract.",
+    buyer_mindset: "Fear of being overcharged or tricked.",
+    classic_response: "I understand. All costs are transparent — let me walk you through every line.",
+    modern_response: "Absolutely — I'll show you the full contract so there are no surprises.",
+    hybrid_response: "I get it. Let's review the contract in detail so you're fully confident before signing.",
+    text_roleplay_prompt: "Express fear of hidden fees. 'I'm worried about hidden fees.'",
+    voice_roleplay_prompt: "I'm concerned there might be hidden charges in the contract.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["trust", "fees", "transparency"],
+  },
+  {
+    id: "SO-N-022",
+    category: "Need",
+    industry: "Solar Sales",
+    objection: "We only live here for a few years; not sure it's worth it.",
+    buyer_mindset: "Short-term residency reduces perceived ROI.",
+    classic_response: "Even a few years can provide savings, and solar can increase home value for resale.",
+    modern_response: "True — but solar can boost resale value and reduce energy bills while you're here.",
+    hybrid_response: "I understand. Even short-term ownership can generate savings and improve resale value.",
+    text_roleplay_prompt: "Express concern about short-term stay. 'We only live here a few years.'",
+    voice_roleplay_prompt: "We're planning to move soon — is solar still worth it?",
+    difficulty: 3,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["need", "ROI", "resale"],
+  },
+  {
+    id: "SO-F-023",
+    category: "Feature",
+    industry: "Solar Sales",
+    objection: "I don't want panels on my roof; it will look bad.",
+    buyer_mindset: "Concerned about aesthetics affecting home appearance.",
+    classic_response: "We have low-profile panels that blend well with roofs — I can show pictures.",
+    modern_response: "Totally valid — modern panels are designed to be sleek and visually appealing.",
+    hybrid_response: "I get it. Let me show examples of low-profile panels that maintain your home's aesthetics.",
+    text_roleplay_prompt: "Express concern about aesthetics. 'I don't want panels on my roof.'",
+    voice_roleplay_prompt: "I'm worried solar panels will look ugly on my roof.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["feature", "appearance", "aesthetics"],
+  },
+  {
+    id: "SO-A-024",
+    category: "Authority",
+    industry: "Solar Sales",
+    objection: "My parents/family want to weigh in first.",
+    buyer_mindset: "Defers to family opinion for major decisions.",
+    classic_response: "That makes sense — we can prepare information for your family to review.",
+    modern_response: "Absolutely — I'll provide a clear summary for them to see the benefits and numbers.",
+    hybrid_response: "I understand. Let's create a concise report your family can review and feel confident.",
+    text_roleplay_prompt: "Mention family approval. 'My family wants to weigh in.'",
+    voice_roleplay_prompt: "I need my family's opinion before deciding on solar.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["authority", "family", "approval"],
+  },
+  {
+    id: "SO-P-025",
+    category: "Price",
+    industry: "Solar Sales",
+    objection: "The installation cost is more than I expected.",
+    buyer_mindset: "Surprised by upfront costs; may not know about incentives.",
+    classic_response: "I understand. Let's review rebates, tax credits, and financing to lower costs.",
+    modern_response: "Fair point — incentives and financing can make the upfront cost more manageable.",
+    hybrid_response:
+      "I get it. After factoring incentives and financing, the net cost is usually much lower than expected.",
+    text_roleplay_prompt: "Express surprise at cost. 'Installation cost is higher than I thought.'",
+    voice_roleplay_prompt: "The solar installation cost is more than I anticipated.",
+    difficulty: 3,
+    emotion_tone: "Defensive",
+    sales_stage: "Presentation",
+    tags: ["price", "cost", "financing"],
+  },
+  {
+    id: "SOL-001",
+    category: "Solar Sales",
+    objection: "Solar panels are too expensive.",
+    mindset: "Cost-conscious, hesitant",
+    nlp_technique: "Reframing + Value Anchoring",
+    nlp_response:
+      "I understand your concern… [pause, calm tone] …Many clients find that the long-term energy savings outweigh the upfront cost [slow, confident tone] …You'll see the investment pays off over time.",
+    roleplay_prompt: "Slow, calm, emphasize long-term savings and value.",
+  },
+  {
+    id: "SOL-002",
+    category: "Solar Sales",
+    objection: "I want to wait until next year to install.",
+    mindset: "Hesitant, looking for future benefits",
+    nlp_technique: "Future Benefits Anchoring",
+    nlp_response:
+      "I understand your hesitation… [pause] …Waiting can mean missing out on current savings and incentives [slow] …Starting now can secure those benefits.",
+    roleplay_prompt: "Slow, confident tone, emphasize immediate savings and incentives.",
+  },
+  {
+    id: "SOL-003",
+    category: "Solar Sales",
+    objection: "I don't trust solar companies.",
+    mindset: "Skeptical, seeking assurance",
+    nlp_technique: "Credibility Anchoring",
+    nlp_response:
+      "I understand your skepticism… [pause] …Our company has a proven track record and strong client testimonials [slow] …You'll find us reliable.",
+    roleplay_prompt: "Slow, confident tone, emphasize company credibility and past success.",
+  },
+  {
+    id: "SOL-004",
+    category: "Solar Sales",
+    objection: "We're not sure we need solar.",
+    mindset: "Uncertain, seeking clarity",
+    nlp_technique: "Education + Value Anchoring",
+    nlp_response:
+      "I understand your uncertainty… [pause] …Solar can significantly reduce your energy bills and increase your home's value [slow] …It's worth considering the long-term benefits.",
+    roleplay_prompt: "Slow, educational tone, emphasize long-term benefits and cost savings.",
+  },
+  {
+    id: "SOL-005",
+    category: "Solar Sales",
+    objection: "I heard solar panels don't last that long.",
+    mindset: "Concerned about longevity",
+    nlp_technique: "Reassurance Anchoring",
+    nlp_response:
+      "I understand your concern… [pause] …Modern solar panels are designed for longevity and come with warranties [slow] …You'll have peace of mind for years to come.",
+    roleplay_prompt: "Slow, reassuring tone, emphasize panel longevity and warranty coverage.",
+  },
+  {
+    id: "SOL-006",
+    category: "Solar Sales",
+    objection: "I need to discuss with my spouse before deciding.",
+    mindset: "Seeking partner's approval",
+    nlp_technique: "Inclusivity Anchoring",
+    nlp_response:
+      "I understand… [pause] …It's important to involve your spouse in the decision [slow] …Together, we can review the benefits and make an informed choice.",
+    roleplay_prompt: "Slow, inclusive tone, encourage spouse's involvement in decision-making.",
+  },
+  {
+    id: "SOL-007",
+    category: "Solar Sales",
+    objection: "The monthly payments are still too high.",
+    mindset: "Concerned about cash flow",
+    nlp_technique: "Financing Options Anchoring",
+    nlp_response:
+      "I understand your concern… [pause] …We offer several financing options that can make the monthly payments more manageable [slow] …You can enjoy the benefits of solar without a heavy upfront cost.",
+    roleplay_prompt: "Slow, confident tone, emphasize financing options and manageable payments.",
+  },
+  {
+    id: "SOL-008",
+    category: "Solar Sales",
+    objection: "I'm busy this month; can we wait?",
+    mindset: "Overwhelmed, seeking convenience",
+    nlp_technique: "Convenience Anchoring",
+    nlp_response:
+      "I understand… [pause] …We can schedule a consultation at a time that's convenient for you [slow] …You won't have to worry about timing.",
+    roleplay_prompt: "Slow, reassuring tone, emphasize flexible scheduling.",
+  },
+  {
+    id: "SOL-009",
+    category: "Solar Sales",
+    objection: "I heard solar companies don't honor warranties.",
+    mindset: "Skeptical about warranty coverage",
+    nlp_technique: "Warranty Coverage Anchoring",
+    nlp_response:
+      "I understand your concern… [pause] …Our warranties are clear and backed by verified client experiences [slow] …You'll have full coverage and peace of mind.",
+    roleplay_prompt: "Slow, confident tone, emphasize clear warranty coverage and past success stories.",
+  },
+  {
+    id: "SOL-010",
+    category: "Solar Sales",
+    objection: "We already pay a low electricity bill; not sure if solar is worth it.",
+    mindset: "Believes current costs are acceptable",
+    nlp_technique: "Long-term Savings Anchoring",
+    nlp_response:
+      "I understand… [pause] …Even with low current bills, solar can provide substantial long-term savings [slow] …It's worth exploring how it can benefit you.",
+    roleplay_prompt: "Slow, educational tone, emphasize long-term savings potential.",
+  },
+  {
+    id: "SOL-011",
+    category: "Solar Sales",
+    objection: "I heard panels don't work well in cloudy areas.",
+    mindset: "Concerned about efficiency in cloudy areas",
+    nlp_technique: "Efficiency Anchoring",
+    nlp_response:
+      "I understand your concern… [pause] …Modern panels are engineered to work efficiently even in partial sunlight [slow] …You'll still benefit from solar energy.",
+    roleplay_prompt: "Slow, reassuring tone, emphasize panel efficiency in various conditions.",
+  },
+  {
+    id: "SOL-012",
+    category: "Solar Sales",
+    objection: "I need my financial advisor's approval before moving forward.",
+    mindset: "Seeking financial expert's approval",
+    nlp_technique: "Expert Approval Anchoring",
+    nlp_response:
+      "I understand… [pause] …We can provide a detailed proposal for your financial advisor to review [slow] …Together, you can make an informed decision.",
+    roleplay_prompt: "Slow, confident tone, emphasize professional proposal and expert involvement.",
+  },
+  {
+    id: "SOL-013",
+    category: "Solar Sales",
+    objection: "I can get cheaper panels elsewhere.",
+    mindset: "Comparison shopping",
+    nlp_technique: "Total Value Anchoring",
+    nlp_response:
+      "I understand… [pause] …While price is important, the total value of our system, including warranties and long-term savings, is superior [slow] …You'll get more for your money.",
+    roleplay_prompt: "Slow, confident tone, emphasize total value over just price.",
+  },
+  {
+    id: "SOL-014",
+    category: "Solar Sales",
+    objection: "I want to wait for government incentives to increase.",
+    mindset: "Seeking future financial advantage",
+    nlp_technique: "Future Incentives Anchoring",
+    nlp_response:
+      "I understand… [pause] …While future incentives are important, current offers are strong and can provide immediate savings [slow] …Starting now can secure those benefits.",
+    roleplay_prompt: "Slow, confident tone, emphasize immediate savings from current incentives.",
+  },
+  {
+    id: "SOL-015",
+    category: "Solar Sales",
+    objection: "I've heard of companies disappearing after installation.",
+    mindset: "Concerned about company reliability",
+    nlp_technique: "Company Reliability Anchoring",
+    nlp_response:
+      "I understand… [pause] …Our company has a long-standing history and offers ongoing support [slow] …You'll be in good hands.",
+    roleplay_prompt: "Slow, confident tone, emphasize company longevity and support.",
+  },
+  {
+    id: "SOL-016",
+    category: "Solar Sales",
+    objection: "Our roof might not be suitable for solar panels.",
+    mindset: "Concerned about roof suitability",
+    nlp_technique: "Roof Suitability Anchoring",
+    nlp_response:
+      "I understand… [pause] …Many roofs are suitable for solar panels, and we can assess yours to find the best setup [slow] …You can still benefit from solar energy.",
+    roleplay_prompt: "Slow, confident tone, emphasize roof assessment and suitability.",
+  },
+  {
+    id: "SOL-017",
+    category: "Solar Sales",
+    objection: "I heard panels don't work well in hot climates.",
+    mindset: "Concerned about efficiency in hot weather",
+    nlp_technique: "Climate Efficiency Anchoring",
+    nlp_response:
+      "I understand… [pause] …Modern panels are designed to perform efficiently in hot climates [slow] …You'll still benefit from solar energy.",
+    roleplay_prompt: "Slow, reassuring tone, emphasize panel performance in hot weather.",
+  },
+  {
+    id: "SOL-018",
+    category: "Solar Sales",
+    objection: "I need to get approval from my HOA.",
+    mindset: "Seeking HOA approval",
+    nlp_technique: "HOA Approval Anchoring",
+    nlp_response:
+      "I understand… [pause] …We can provide all necessary documentation and design plans for your HOA to review [slow] …Getting approval will be smooth.",
+    roleplay_prompt: "Slow, confident tone, emphasize easy HOA approval process.",
+  },
+  {
+    id: "SOL-019",
+    category: "Solar Sales",
+    objection: "I can't justify spending so much right now.",
+    mindset: "Immediate cost feels high",
+    nlp_technique: "Immediate Benefits Anchoring",
+    nlp_response:
+      "I understand… [pause] …While the upfront cost may feel high, the immediate benefits of lower electricity bills and increased home value are significant [slow] …It's worth the investment.",
+    roleplay_prompt: "Slow, confident tone, emphasize immediate benefits and value.",
+  },
+  {
+    id: "SOL-020",
+    category: "Solar Sales",
+    objection: "Maybe I should wait for better technology.",
+    mindset: "Concerned about future tech",
+    nlp_technique: "Future Technology Anchoring",
+    nlp_response:
+      "I understand… [pause] …While future technology is exciting, current panels are highly efficient and deliver reliable savings now [slow] …Waiting may not yield much improvement.",
+    roleplay_prompt: "Slow, confident tone, emphasize current panel efficiency and reliability.",
+  },
+  {
+    id: "SOL-021",
+    category: "Solar Sales",
+    objection: "I'm worried about hidden fees in the contract.",
+    mindset: "Fear of hidden fees",
+    nlp_technique: "Transparency Anchoring",
+    nlp_response:
+      "I understand… [pause] …All costs in our contract are transparent and clearly outlined [slow] …You can trust the details.",
+    roleplay_prompt: "Slow, confident tone, emphasize contract transparency and clarity.",
+  },
+  {
+    id: "SOL-022",
+    category: "Solar Sales",
+    objection: "We only live here for a few years; not sure it's worth it.",
+    mindset: "Short-term residency",
+    nlp_technique: "Short-term Benefits Anchoring",
+    nlp_response:
+      "I understand… [pause] …Even a short-term stay can provide savings and increase your home's value [slow] …It's still a worthwhile investment.",
+    roleplay_prompt: "Slow, confident tone, emphasize short-term benefits and value increase.",
+  },
+  {
+    id: "SOL-023",
+    category: "Solar Sales",
+    objection: "I don't want panels on my roof; it will look bad.",
+    mindset: "Concerned about aesthetics",
+    nlp_technique: "Aesthetics Anchoring",
+    nlp_response:
+      "I understand… [pause] …Modern panels are designed to be sleek and visually appealing [slow] …You can still enjoy the benefits without compromising your home's appearance.",
+    roleplay_prompt: "Slow, confident tone, emphasize modern panel aesthetics.",
+  },
+  {
+    id: "SOL-024",
+    category: "Solar Sales",
+    objection: "My parents/family want to weigh in first.",
+    mindset: "Seeking family approval",
+    nlp_technique: "Family Involvement Anchoring",
+    nlp_response:
+      "I understand… [pause] …We can prepare a summary for your family to review [slow] …Together, you can make an informed decision.",
+    roleplay_prompt: "Slow, inclusive tone, encourage family involvement in decision-making.",
+  },
+  {
+    id: "SOL-025",
+    category: "Solar Sales",
+    objection: "The installation cost is more than I expected.",
+    mindset: "Surprised by upfront costs",
+    nlp_technique: "Cost Reduction Anchoring",
+    nlp_response:
+      "I understand… [pause] …We can review rebates, tax credits, and financing options to reduce the upfront cost [slow] …The net cost will be much lower than expected.",
+    roleplay_prompt: "Slow, confident tone, emphasize cost reduction through incentives and financing.",
+  },
+  // Additional SOL objections can be added here
+  {
+    id: "SOL-100",
+    category: "Solar Sales",
+    objection: "I'm worried about changing technology making my system obsolete.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Education + Reassurance Anchoring",
+    nlp_response:
+      "I understand… [pause] …Current panels are highly efficient, and we provide upgrade guidance if needed [slow, calm tone] …You'll feel secure in a future-proof system.",
+    roleplay_prompt: "Calm, confident tone, emphasize longevity and upgrade path.",
+  },
+]
+
+interface SolarObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function SolarObjectionHandling({ userData }: SolarObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("All")
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All")
+  const [selectedCategory, setSelectedCategory] = useState<string>("All")
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+
+  // Get unique values for filters
+  const industries = ["All", ...Array.from(new Set(objectionData.map((item) => item.industry).filter(Boolean)))]
+  const difficulties = [
+    "All",
+    ...Array.from(new Set(objectionData.map((item) => String(item.difficulty)).filter(Boolean))),
+  ]
+  const categories = ["All", ...Array.from(new Set(objectionData.map((item) => item.category)))]
+
+  // Filter data based on search and filters
+  const filteredData = objectionData.filter((item) => {
+    const matchesSearch =
+      item.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.tags && item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase())))
+
+    const matchesIndustry = selectedIndustry === "All" || item.industry === selectedIndustry
+    const matchesDifficulty = selectedDifficulty === "All" || String(item.difficulty) === selectedDifficulty
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory
+
+    return matchesSearch && matchesIndustry && matchesDifficulty && matchesCategory
+  })
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Solar Objection Handling</h1>
+          <p className="text-sm text-muted-foreground">
+            Master objection handling with real-world scenarios and proven response frameworks
+          </p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search objections, categories, or tags..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+
+          {/* Filter dropdowns */}
+          <div className="flex flex-wrap gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Industry: {selectedIndustry}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {industries.map((industry) => (
+                  <DropdownMenuItem key={industry} onClick={() => setSelectedIndustry(industry)}>
+                    {industry}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Difficulty: {selectedDifficulty}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {difficulties.map((difficulty) => (
+                  <DropdownMenuItem key={difficulty} onClick={() => setSelectedDifficulty(difficulty)}>
+                    {difficulty}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Category: {selectedCategory}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {categories.map((category) => (
+                  <DropdownMenuItem key={category} onClick={() => setSelectedCategory(category)}>
+                    {category}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {(selectedIndustry !== "All" || selectedDifficulty !== "All" || selectedCategory !== "All") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedIndustry("All")
+                  setSelectedDifficulty("All")
+                  setSelectedCategory("All")
+                }}
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+
+          <div className="text-sm text-muted-foreground">
+            Showing {filteredData.length} of {objectionData.length} scenarios
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {filteredData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No objection scenarios found. Try adjusting your filters.</p>
+            </div>
+          ) : (
+            filteredData.map((item) => (
+              <Card key={item.id} className="p-6">
+                <div className="space-y-4">
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        {item.industry && (
+                          <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
+                            {item.industry}
+                          </span>
+                        )}
+                        {item.difficulty && (
+                          <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground">
+                            Difficulty: {item.difficulty}
+                          </span>
+                        )}
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                          {item.category}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">{item.objection}</h3>
+                      <p className="text-sm text-muted-foreground">{item.buyer_mindset || item.mindset}</p>
+                    </div>
+                  </div>
+
+                  {/* Response sections */}
+                  {expandedCard === item.id ? (
+                    <div className="space-y-4 pt-4 border-t">
+                      {item.classic_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Classic Response</h4>
+                          <p className="text-sm text-muted-foreground">{item.classic_response}</p>
+                        </div>
+                      )}
+
+                      {item.modern_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Modern Response</h4>
+                          <p className="text-sm text-muted-foreground">{item.modern_response}</p>
+                        </div>
+                      )}
+
+                      {item.hybrid_response && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Hybrid Response (Recommended)</h4>
+                          <p className="text-sm text-muted-foreground">{item.hybrid_response}</p>
+                        </div>
+                      )}
+
+                      {item.nlp_technique && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">NLP Technique: {item.nlp_technique}</h4>
+                          <p className="text-sm text-muted-foreground">{item.nlp_response}</p>
+                        </div>
+                      )}
+
+                      {item.text_roleplay_prompt && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Text Roleplay Prompt</h4>
+                          <p className="text-sm text-muted-foreground italic">{item.text_roleplay_prompt}</p>
+                        </div>
+                      )}
+
+                      {item.voice_roleplay_prompt && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Voice Roleplay Prompt</h4>
+                          <p className="text-sm text-muted-foreground italic">{item.voice_roleplay_prompt}</p>
+                        </div>
+                      )}
+
+                      {item.roleplay_prompt && !item.voice_roleplay_prompt && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Roleplay Prompt</h4>
+                          <p className="text-sm text-muted-foreground italic">{item.roleplay_prompt}</p>
+                        </div>
+                      )}
+
+                      {item.tags && (
+                        <div>
+                          <h4 className="text-sm font-semibold mb-2">Tags</h4>
+                          <div className="flex flex-wrap gap-2">
+                            {item.tags.map((tag) => (
+                              <span key={tag} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <Button variant="outline" size="sm" onClick={() => setExpandedCard(null)}>
+                        Show Less
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button variant="outline" size="sm" onClick={() => setExpandedCard(item.id)}>
+                      View Response Frameworks
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
