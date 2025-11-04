@@ -1,0 +1,1135 @@
+
+
+import { useState } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, Filter } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+const objectionData = [
+  {
+    id: "AS-P-001",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "The monthly payment is too high.",
+    buyer_mindset: "Budget-conscious, worried about affordability.",
+    classic_response: "We can explore financing options to lower your monthly payment.",
+    modern_response: "Absolutely — let's find a plan that fits comfortably into your budget.",
+    hybrid_response: "I get it. We can adjust terms or consider alternative models to match your budget.",
+    text_roleplay_prompt: "Mention payment concern. 'The monthly payment is too high.'",
+    voice_roleplay_prompt: "We're worried the monthly payment is more than we can handle.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "payment", "budget"],
+  },
+  {
+    id: "AS-P-002",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "The total price is more than we planned to spend.",
+    buyer_mindset: "Budget-sensitive, considering other options.",
+    classic_response: "We can review available discounts, trade-in options, or alternative models.",
+    modern_response: "Absolutely — let's work to maximize value and bring it within your target price.",
+    hybrid_response: "I understand. Together we'll find the best solution for your budget and needs.",
+    text_roleplay_prompt: "Mention total price concern. 'It's more than our budget.'",
+    voice_roleplay_prompt: "The total cost is higher than we anticipated.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "budget", "options"],
+  },
+  {
+    id: "AS-T-003",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until the end-of-year sales event.",
+    buyer_mindset: "Looking for deals and incentives.",
+    classic_response: "We can explore current specials and compare with upcoming events.",
+    modern_response: "Makes sense — we'll evaluate the best timing for maximum value.",
+    hybrid_response: "I get it. Let's plan to take advantage of incentives without missing out on the right car now.",
+    text_roleplay_prompt: "Mention timing concern. 'We'll wait for end-of-year deals.'",
+    voice_roleplay_prompt: "We're considering holding off for the sales event.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "sales event", "incentives"],
+  },
+  {
+    id: "AS-T-004",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "Our current lease doesn't end for six months.",
+    buyer_mindset: "Locked into existing commitment, planning ahead.",
+    classic_response: "We can discuss early lease buyout options or reserve a vehicle for when you're ready.",
+    modern_response: "Understood — let's explore your options and plan for a smooth transition.",
+    hybrid_response: "I get it. We can work on timing that aligns with your lease end and gets you the best deal.",
+    text_roleplay_prompt: "Mention lease timing. 'Our lease isn't up yet.'",
+    voice_roleplay_prompt: "We still have six months left on our current lease.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "lease", "planning"],
+  },
+  {
+    id: "AS-N-005",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We're not sure we need a new car right now.",
+    buyer_mindset: "Uncertain about necessity, weighing current vehicle condition.",
+    classic_response: "Let's review your current vehicle's condition and see if upgrading makes sense.",
+    modern_response: "Fair point — we'll assess whether now is the right time based on your needs.",
+    hybrid_response: "I understand. Let's look at your current situation and determine if upgrading adds value.",
+    text_roleplay_prompt: "Express uncertainty. 'We're not sure we need a new car.'",
+    voice_roleplay_prompt: "Our current car is still running fine, so we're not sure.",
+    difficulty: 2,
+    emotion_tone: "Uncertain",
+    sales_stage: "Prospecting",
+    tags: ["need", "uncertainty", "current vehicle"],
+  },
+  {
+    id: "AS-N-006",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We don't drive much, so we don't need anything fancy.",
+    buyer_mindset: "Low usage, looking for basic transportation.",
+    classic_response: "That's fine — we have reliable, affordable options that fit your driving habits.",
+    modern_response: "Makes sense — let's find something practical and cost-effective for your needs.",
+    hybrid_response: "I get it. We'll focus on dependable, budget-friendly vehicles that match your lifestyle.",
+    text_roleplay_prompt: "Mention low usage. 'We don't drive much.'",
+    voice_roleplay_prompt: "We only drive locally, so we don't need anything special.",
+    difficulty: 1,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "usage", "budget"],
+  },
+  {
+    id: "AS-TR-007",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "I've heard bad things about this dealership.",
+    buyer_mindset: "Skeptical, influenced by negative reviews or word of mouth.",
+    classic_response: "I understand your concern. Let me share our customer satisfaction ratings and testimonials.",
+    modern_response:
+      "I appreciate you bringing that up — let's address any concerns and show you our commitment to service.",
+    hybrid_response: "I get it. Let me show you our track record and how we've earned our customers' trust.",
+    text_roleplay_prompt: "Express skepticism. 'I've heard bad things about this place.'",
+    voice_roleplay_prompt: "We've seen some negative reviews online.",
+    difficulty: 3,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["trust", "reputation", "reviews"],
+  },
+  {
+    id: "AS-TR-008",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "How do I know this car hasn't been in an accident?",
+    buyer_mindset: "Concerned about vehicle history and hidden issues.",
+    classic_response: "Great question — we provide a full vehicle history report for transparency.",
+    modern_response: "Absolutely — let me pull up the complete history report so you can see everything.",
+    hybrid_response: "I understand your concern. Here's the full history report showing the vehicle's clean record.",
+    text_roleplay_prompt: "Ask about vehicle history. 'Has this car been in an accident?'",
+    voice_roleplay_prompt: "We want to make sure there's no hidden damage.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["trust", "history", "transparency"],
+  },
+  {
+    id: "AS-C-009",
+    category: "Comparison",
+    industry: "Auto Sales",
+    objection: "We're also looking at [competitor brand].",
+    buyer_mindset: "Comparing options, wants to make informed decision.",
+    classic_response: "That's smart — let's compare features, pricing, and value so you can make the best choice.",
+    modern_response: "Great approach — I'll help you compare so you feel confident in your decision.",
+    hybrid_response: "I get it. Let's look at how our vehicle stacks up in terms of features, reliability, and value.",
+    text_roleplay_prompt: "Mention competitor. 'We're also considering [other brand].'",
+    voice_roleplay_prompt: "We're comparing this with a similar model from another dealer.",
+    difficulty: 2,
+    emotion_tone: "Analytical",
+    sales_stage: "Presentation",
+    tags: ["comparison", "competition", "value"],
+  },
+  {
+    id: "AS-C-010",
+    category: "Comparison",
+    industry: "Auto Sales",
+    objection: "The other dealership offered us a better deal.",
+    buyer_mindset: "Leveraging competing offers, seeking best price.",
+    classic_response: "I appreciate you sharing that — let me see what we can do to match or beat their offer.",
+    modern_response: "Thanks for letting me know — let's review their offer and find the best solution for you.",
+    hybrid_response: "I understand. Let me work with my manager to see how we can provide even better value.",
+    text_roleplay_prompt: "Mention competing offer. 'Another dealer gave us a better price.'",
+    voice_roleplay_prompt: "We got a lower quote from the dealership across town.",
+    difficulty: 3,
+    emotion_tone: "Negotiating",
+    sales_stage: "Closing",
+    tags: ["comparison", "negotiation", "price"],
+  },
+  {
+    id: "AS-T-004",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We're not ready to buy this month.",
+    buyer_mindset: "Timing-focused, wants to plan ahead.",
+    classic_response: "That's fine — we can stay in touch and help when you're ready.",
+    modern_response: "Understood — let's keep the conversation going so you're prepared when the time is right.",
+    hybrid_response: "I get it. Let's plan ahead so you're ready to act when it makes sense for you.",
+    text_roleplay_prompt: "Mention timing. 'We're not ready to buy this month.'",
+    voice_roleplay_prompt: "We need more time before making a purchase.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "planning", "decision"],
+  },
+  {
+    id: "AS-TR-005",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're worried about hidden fees and charges.",
+    buyer_mindset: "Skeptical, needs transparency.",
+    classic_response: "I understand — we provide a full breakdown of all costs upfront.",
+    modern_response: "Absolutely — transparency is key, and I'll walk you through every detail.",
+    hybrid_response: "I get it. Let me show you exactly what's included so there are no surprises.",
+    text_roleplay_prompt: "Mention fee concern. 'We're worried about hidden fees.'",
+    voice_roleplay_prompt: "We want to make sure there are no surprise charges.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["trust", "fees", "transparency"],
+  },
+  {
+    id: "AS-N-006",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a vehicle with better fuel efficiency.",
+    buyer_mindset: "Cost-conscious, environmentally aware.",
+    classic_response: "We have several fuel-efficient models that can save you money at the pump.",
+    modern_response: "Absolutely — let's find a vehicle that maximizes your fuel economy.",
+    hybrid_response: "I understand. Together we'll find a car that meets your efficiency needs.",
+    text_roleplay_prompt: "Mention fuel efficiency. 'We need better gas mileage.'",
+    voice_roleplay_prompt: "Fuel economy is very important to us.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "fuel efficiency", "cost"],
+  },
+  {
+    id: "AS-F-007",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want advanced safety features included.",
+    buyer_mindset: "Safety-focused, values protection.",
+    classic_response: "We can show you models with the latest safety technology.",
+    modern_response: "Absolutely — safety is a priority, and we'll find the right features for you.",
+    hybrid_response: "I get it. Let's explore vehicles with comprehensive safety systems.",
+    text_roleplay_prompt: "Mention safety features. 'We want advanced safety.'",
+    voice_roleplay_prompt: "Safety features are a must for our family.",
+    difficulty: 2,
+    emotion_tone: "Concerned",
+    sales_stage: "Presentation",
+    tags: ["feature", "safety", "technology"],
+  },
+  {
+    id: "AS-P-008",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "The dealership price is higher than other dealers.",
+    buyer_mindset: "Price-shopping, comparing options.",
+    classic_response: "Let me review what we can do to match or beat their offer.",
+    modern_response: "I appreciate you sharing that — let's find the best value for you.",
+    hybrid_response: "I understand. Let me work with my manager to provide competitive pricing.",
+    text_roleplay_prompt: "Mention price comparison. 'Other dealers are cheaper.'",
+    voice_roleplay_prompt: "We found a lower price at another dealership.",
+    difficulty: 3,
+    emotion_tone: "Negotiating",
+    sales_stage: "Closing",
+    tags: ["price", "comparison", "negotiation"],
+  },
+  {
+    id: "AS-T-009",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait for new model release.",
+    buyer_mindset: "Wants latest features and technology.",
+    classic_response: "We can discuss pre-ordering or compare current models with upcoming releases.",
+    modern_response: "Makes sense — let's evaluate if waiting adds value or if current models meet your needs.",
+    hybrid_response: "I get it. Let's look at both options to determine the best timing for you.",
+    text_roleplay_prompt: "Mention new model. 'We'll wait for the new model.'",
+    voice_roleplay_prompt: "We want to see the new model before deciding.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Prospecting",
+    tags: ["timing", "new model", "features"],
+  },
+  {
+    id: "AS-TR-010",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We've had bad experiences with pushy salespeople.",
+    buyer_mindset: "Skeptical, needs patience and transparency.",
+    classic_response: "We focus on understanding your needs and giving you space to decide.",
+    modern_response: "Absolutely — our approach is consultative, not pushy, ensuring comfort and trust.",
+    hybrid_response: "I get it. Together we'll navigate a pressure-free buying experience.",
+    text_roleplay_prompt: "Mention past sales pressure. 'We don't like pushy salespeople.'",
+    voice_roleplay_prompt: "We want a respectful, consultative approach.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "experience", "consultative"],
+  },
+  {
+    id: "AS-N-011",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a vehicle with large cargo space.",
+    buyer_mindset: "Family or work-related transport needs.",
+    classic_response: "We can target SUVs, trucks, or wagons that fit your cargo requirements.",
+    modern_response: "Absolutely — we'll find vehicles that meet all your storage needs.",
+    hybrid_response: "I understand. Together we'll select a model that matches your lifestyle and cargo needs.",
+    text_roleplay_prompt: "Mention cargo need. 'We need lots of storage space.'",
+    voice_roleplay_prompt: "Cargo space is essential for our vehicle choice.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["need", "cargo", "family"],
+  },
+  {
+    id: "AS-F-012",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want a car with the latest tech features.",
+    buyer_mindset: "Tech-savvy, wants convenience and connectivity.",
+    classic_response: "We can show models with modern infotainment and driver-assist systems.",
+    modern_response: "Absolutely — technology and convenience will be prioritized in our selection.",
+    hybrid_response: "I understand. Together we'll find a vehicle with all the latest tech.",
+    text_roleplay_prompt: "Mention tech features. 'We want modern technology included.'",
+    voice_roleplay_prompt: "Tech and connectivity features are important to us.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["feature", "technology", "connectivity"],
+  },
+  {
+    id: "AS-P-013",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want more value for trade-in.",
+    buyer_mindset: "Focused on maximizing trade-in value.",
+    classic_response: "We can provide an appraisal and explore incentives to enhance your trade-in deal.",
+    modern_response: "Absolutely — we'll ensure your trade-in is valued fairly and maximized.",
+    hybrid_response: "I understand. Together we'll optimize your trade-in and purchase value.",
+    text_roleplay_prompt: "Mention trade-in concern. 'We want more for our trade-in.'",
+    voice_roleplay_prompt: "We hope to get the best value for our trade-in.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "trade-in", "value"],
+  },
+  {
+    id: "AS-T-014",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to lease instead of buying right now.",
+    buyer_mindset: "Flexible, considering short-term commitment.",
+    classic_response: "We can review leasing options and compare with purchase scenarios.",
+    modern_response: "Makes sense — we'll evaluate the best approach for your financial and lifestyle needs.",
+    hybrid_response: "I understand. Together we'll choose the option that fits your goals.",
+    text_roleplay_prompt: "Mention lease vs buy. 'We want to lease instead of buy.'",
+    voice_roleplay_prompt: "We're considering leasing for flexibility.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "lease", "decision"],
+  },
+  {
+    id: "AS-TR-015",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're concerned about the reliability of this model.",
+    buyer_mindset: "Risk-averse, wants assurance on long-term dependability.",
+    classic_response: "We can review safety ratings, consumer reports, and warranty coverage.",
+    modern_response: "Absolutely — reliability and long-term confidence are top priorities.",
+    hybrid_response: "I get it. Together we'll ensure you feel secure about the vehicle's dependability.",
+    text_roleplay_prompt: "Mention reliability concern. 'We worry about this model's reliability.'",
+    voice_roleplay_prompt: "Long-term dependability is critical for our decision.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "reliability", "confidence"],
+  },
+  {
+    id: "AS-N-016",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a vehicle that can tow a trailer.",
+    buyer_mindset: "Requires capability for work, recreation, or family needs.",
+    classic_response: "We can focus on trucks and SUVs with high towing capacity.",
+    modern_response: "Absolutely — we'll select models built for towing safely and efficiently.",
+    hybrid_response: "I understand. Together we'll match the vehicle to your towing requirements.",
+    text_roleplay_prompt: "Mention towing need. 'We need a vehicle that can tow a trailer.'",
+    voice_roleplay_prompt: "Towing capacity is essential for our activities.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["need", "towing", "capability"],
+  },
+  {
+    id: "AS-F-017",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want a sunroof and premium interior options.",
+    buyer_mindset: "Values aesthetics, comfort, and luxury features.",
+    classic_response: "We can review models with premium interiors and optional sunroofs.",
+    modern_response: "Absolutely — we'll prioritize models that enhance your driving experience.",
+    hybrid_response: "I get it. Together we'll find a car that meets your comfort and style preferences.",
+    text_roleplay_prompt: "Mention luxury features. 'We want sunroof and premium interior.'",
+    voice_roleplay_prompt: "Interior comfort and aesthetics are very important to us.",
+    difficulty: 2,
+    emotion_tone: "Excited",
+    sales_stage: "Presentation",
+    tags: ["feature", "luxury", "comfort"],
+  },
+  {
+    id: "AS-P-018",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want to negotiate a better financing rate.",
+    buyer_mindset: "Focused on saving money over the life of the loan.",
+    classic_response: "We can explore different financing partners and options to reduce your rate.",
+    modern_response: "Absolutely — we'll find the most favorable financing plan for your situation.",
+    hybrid_response: "I get it. Together we'll optimize your rate and monthly payments.",
+    text_roleplay_prompt: "Mention financing rate. 'We want a better rate.'",
+    voice_roleplay_prompt: "We're looking to lower the interest rate on our financing.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "finance", "negotiation"],
+  },
+  {
+    id: "AS-T-019",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait for manufacturer incentives next month.",
+    buyer_mindset: "Looking for discounts and rebates to save money.",
+    classic_response: "We can compare current deals to upcoming incentives to ensure the best timing.",
+    modern_response: "Makes sense — let's evaluate both options to maximize your benefits.",
+    hybrid_response: "I understand. Together we'll determine the best time to buy without missing out.",
+    text_roleplay_prompt: "Mention incentive timing. 'We'll wait for next month's incentives.'",
+    voice_roleplay_prompt: "We want to take advantage of future deals or rebates.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "incentives", "rebates"],
+  },
+  {
+    id: "AS-TR-020",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're concerned about the dealership's reputation.",
+    buyer_mindset: "Risk-averse, wants credible sources.",
+    classic_response: "We can provide customer reviews, awards, and testimonials for transparency.",
+    modern_response: "Absolutely — trust is vital, and we'll provide all information to build confidence.",
+    hybrid_response: "I understand. Together we'll ensure you feel comfortable and confident with your choice.",
+    text_roleplay_prompt: "Mention reputation concern. 'We're worried about the dealership's reputation.'",
+    voice_roleplay_prompt: "We want to make sure we're dealing with a trustworthy dealer.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "reputation", "credibility"],
+  },
+  {
+    id: "AS-N-021",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a vehicle that seats at least 7 passengers.",
+    buyer_mindset: "Family or group transportation requirement.",
+    classic_response: "We can focus on minivans, SUVs, or crossover models with seating for 7+.",
+    modern_response: "Absolutely — we'll find vehicles that comfortably seat your family or team.",
+    hybrid_response: "I understand. Together we'll match a vehicle to your seating needs.",
+    text_roleplay_prompt: "Mention passenger need. 'We need at least 7 seats.'",
+    voice_roleplay_prompt: "Seating capacity is important for our group.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["need", "seating", "family"],
+  },
+  {
+    id: "AS-F-022",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want all-wheel drive for winter conditions.",
+    buyer_mindset: "Safety and performance in adverse weather.",
+    classic_response: "We can review models with AWD or 4WD for optimal winter driving.",
+    modern_response: "Absolutely — we'll prioritize vehicles that ensure safety in all weather conditions.",
+    hybrid_response: "I get it. Together we'll find a car that handles your climate safely.",
+    text_roleplay_prompt: "Mention AWD need. 'We want all-wheel drive.'",
+    voice_roleplay_prompt: "Winter driving safety is a must for us.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["feature", "safety", "weather"],
+  },
+  {
+    id: "AS-P-023",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want to stay under a specific budget cap.",
+    buyer_mindset: "Strictly budget-conscious, won't stretch financing.",
+    classic_response: "We can focus on vehicles that meet your price range without compromising features.",
+    modern_response: "Absolutely — we'll ensure you get maximum value within your budget.",
+    hybrid_response: "I understand. Together we'll find a vehicle that fits your financial plan.",
+    text_roleplay_prompt: "Mention budget cap. 'We want to stay under $XX,XXX.'",
+    voice_roleplay_prompt: "Budget constraints are very important to us.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "budget", "limit"],
+  },
+  {
+    id: "AS-T-024",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until tax refund arrives.",
+    buyer_mindset: "Timing based on personal finances.",
+    classic_response: "We can discuss reserving the vehicle now and timing the purchase with your refund.",
+    modern_response: "Makes sense — we'll coordinate so you can act when it's financially optimal.",
+    hybrid_response: "I get it. Together we'll plan your purchase around your cash flow.",
+    text_roleplay_prompt: "Mention timing with refund. 'We'll wait for tax refund.'",
+    voice_roleplay_prompt: "We're timing our purchase for our tax refund.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "financial planning", "purchase"],
+  },
+  {
+    id: "AS-TR-025",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're worried about post-sale service and maintenance.",
+    buyer_mindset: "Concerned about ongoing support and reliability.",
+    classic_response: "We can explain our service plans, warranty coverage, and support options.",
+    modern_response: "Absolutely — ensuring a worry-free ownership experience is a priority.",
+    hybrid_response: "I understand. Together we'll ensure you feel secure about service and maintenance.",
+    text_roleplay_prompt: "Mention service concern. 'We're worried about post-sale maintenance.'",
+    voice_roleplay_prompt: "After-sale support is important to us.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "service", "maintenance"],
+  },
+  {
+    id: "AS-N-026",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a hybrid or electric vehicle.",
+    buyer_mindset: "Environmentally conscious, wants efficiency and savings.",
+    classic_response: "We can show available hybrid and electric models and their incentives.",
+    modern_response: "Absolutely — we'll focus on eco-friendly and cost-efficient options.",
+    hybrid_response: "I get it. Together we'll select a vehicle that meets your sustainability goals.",
+    text_roleplay_prompt: "Mention hybrid/electric need. 'We want a hybrid or electric car.'",
+    voice_roleplay_prompt: "We're looking for an environmentally friendly option.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Prospecting",
+    tags: ["need", "eco-friendly", "sustainability"],
+  },
+  {
+    id: "AS-F-027",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want advanced driver-assist features like lane-keep assist.",
+    buyer_mindset: "Safety-focused, tech-savvy.",
+    classic_response: "We can highlight vehicles with top driver-assist systems and safety tech.",
+    modern_response: "Absolutely — we'll ensure your vehicle is equipped with the latest safety technologies.",
+    hybrid_response: "I understand. Together we'll match your safety and technology preferences.",
+    text_roleplay_prompt: "Mention driver-assist tech. 'We want lane-keep assist and other advanced features.'",
+    voice_roleplay_prompt: "Safety and technology features are very important to us.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Presentation",
+    tags: ["feature", "technology", "safety"],
+  },
+  {
+    id: "AS-P-028",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want to compare cost with used vehicles.",
+    buyer_mindset: "Budget-conscious, evaluating value for money.",
+    classic_response: "We can compare total cost of ownership and benefits of new vs used vehicles.",
+    modern_response: "Absolutely — we'll ensure you understand the long-term value of each option.",
+    hybrid_response: "I understand. Together we'll analyze costs to make the best financial decision.",
+    text_roleplay_prompt: "Mention used vs new cost. 'We want to compare with used cars.'",
+    voice_roleplay_prompt: "We're evaluating new vs used pricing carefully.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "comparison", "used vs new"],
+  },
+  {
+    id: "AS-T-029",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until our current lease ends.",
+    buyer_mindset: "Timing tied to existing lease obligations.",
+    classic_response: "We can plan the new purchase to align perfectly with your lease expiration.",
+    modern_response: "Makes sense — we'll coordinate timing so you can transition smoothly.",
+    hybrid_response: "I understand. Together we'll ensure the timing works with your current lease.",
+    text_roleplay_prompt: "Mention lease end timing. 'We'll wait until our lease ends.'",
+    voice_roleplay_prompt: "We need to align the purchase with our current lease expiration.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "lease", "planning"],
+  },
+  {
+    id: "AS-TR-030",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We want reassurance on the resale value of the vehicle.",
+    buyer_mindset: "Focused on long-term investment and value retention.",
+    classic_response: "We can provide market data and resale history for this model.",
+    modern_response: "Absolutely — let's ensure you feel confident about your investment.",
+    hybrid_response: "I understand. Together we'll evaluate resale potential to protect your value.",
+    text_roleplay_prompt: "Mention resale concern. 'We're concerned about resale value.'",
+    voice_roleplay_prompt: "We want confidence in the vehicle's long-term value.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "resale", "investment"],
+  },
+  {
+    id: "AS-N-031",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a fuel-efficient car for long commutes.",
+    buyer_mindset: "Wants to save on fuel costs and reduce environmental impact.",
+    classic_response: "We can focus on compact or hybrid vehicles with high MPG ratings.",
+    modern_response: "Absolutely — we'll prioritize cars designed to maximize fuel efficiency.",
+    hybrid_response: "I understand. Together we'll select a vehicle that saves fuel and money.",
+    text_roleplay_prompt: "Mention fuel efficiency need. 'We need a fuel-efficient car.'",
+    voice_roleplay_prompt: "Long commutes make fuel economy very important.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "fuel efficiency", "commute"],
+  },
+  {
+    id: "AS-F-032",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want heated seats and climate control.",
+    buyer_mindset: "Comfort-focused, wants convenience features.",
+    classic_response: "We can show models with advanced climate systems and comfort packages.",
+    modern_response: "Absolutely — we'll focus on cars that maximize comfort in any weather.",
+    hybrid_response: "I get it. Together we'll ensure your vehicle feels comfortable year-round.",
+    text_roleplay_prompt: "Mention comfort features. 'We want heated seats and climate control.'",
+    voice_roleplay_prompt: "Comfort and convenience are very important for our driving experience.",
+    difficulty: 2,
+    emotion_tone: "Excited",
+    sales_stage: "Presentation",
+    tags: ["feature", "comfort", "climate"],
+  },
+  {
+    id: "AS-P-033",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want to avoid unnecessary add-ons that increase the price.",
+    buyer_mindset: "Budget-conscious, wants only essential features.",
+    classic_response: "We can review options and remove extras to stay within budget.",
+    modern_response: "Absolutely — we'll focus on what's essential to meet your needs without extra cost.",
+    hybrid_response: "I understand. Together we'll customize the vehicle to your budget and priorities.",
+    text_roleplay_prompt: "Mention avoiding add-ons. 'We don't want unnecessary extras.'",
+    voice_roleplay_prompt: "We want to stick to essential features to control the price.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "budget", "add-ons"],
+  },
+  {
+    id: "AS-T-034",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until end-of-year clearance sales.",
+    buyer_mindset: "Looking for timing-based discounts and deals.",
+    classic_response: "We can compare current models and projected clearance pricing to maximize savings.",
+    modern_response: "Makes sense — let's analyze timing to get the best deal without missing out.",
+    hybrid_response: "I get it. Together we'll determine the optimal time to buy for savings.",
+    text_roleplay_prompt: "Mention waiting for clearance. 'We'll wait for end-of-year sales.'",
+    voice_roleplay_prompt: "We want to buy when deals are the best.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "clearance", "discounts"],
+  },
+  {
+    id: "AS-TR-035",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're worried about the transparency of fees and charges.",
+    buyer_mindset: "Needs clarity and honesty to feel confident.",
+    classic_response: "We can provide a clear breakdown of all fees and charges upfront.",
+    modern_response: "Absolutely — transparency is vital; we'll make sure everything is clear and straightforward.",
+    hybrid_response: "I understand. Together we'll review all costs so there are no surprises.",
+    text_roleplay_prompt: "Mention fee transparency. 'We're concerned about hidden fees.'",
+    voice_roleplay_prompt: "We want clarity on all costs involved.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "transparency", "fees"],
+  },
+  {
+    id: "AS-N-036",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a compact car for city parking.",
+    buyer_mindset: "Practicality and convenience in urban settings.",
+    classic_response: "We can focus on small cars that are easy to park and maneuver.",
+    modern_response: "Absolutely — we'll find a car that fits perfectly into your city lifestyle.",
+    hybrid_response: "I get it. Together we'll choose a vehicle that's compact and practical.",
+    text_roleplay_prompt: "Mention city parking. 'We need a compact car.'",
+    voice_roleplay_prompt: "Easy parking is important for us in the city.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "compact", "city"],
+  },
+  {
+    id: "AS-F-037",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want integrated navigation and infotainment.",
+    buyer_mindset: "Tech-savvy, convenience and entertainment focused.",
+    classic_response: "We can show models with advanced infotainment and navigation systems.",
+    modern_response: "Absolutely — we'll focus on vehicles that enhance both convenience and driving enjoyment.",
+    hybrid_response: "I understand. Together we'll pick a car with the latest tech features.",
+    text_roleplay_prompt: "Mention navigation/infotainment. 'We want integrated systems.'",
+    voice_roleplay_prompt: "Tech features are a priority for our driving experience.",
+    difficulty: 2,
+    emotion_tone: "Excited",
+    sales_stage: "Presentation",
+    tags: ["feature", "technology", "entertainment"],
+  },
+  {
+    id: "AS-P-038",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We want to explore leasing options instead of buying.",
+    buyer_mindset: "Cost management and flexibility over ownership.",
+    classic_response: "We can compare leasing versus buying to find the best financial fit.",
+    modern_response: "Absolutely — let's analyze both options to maximize your flexibility and savings.",
+    hybrid_response: "I get it. Together we'll determine the option that works best for your budget and lifestyle.",
+    text_roleplay_prompt: "Mention leasing vs buying. 'We want to lease instead of buy.'",
+    voice_roleplay_prompt: "We're exploring leasing to save money or stay flexible.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "leasing", "financial options"],
+  },
+  {
+    id: "AS-T-039",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait for the next model year.",
+    buyer_mindset: "Looking for new features or updated styling.",
+    classic_response: "We can review the differences and decide if waiting adds significant value.",
+    modern_response: "Makes sense — we'll compare current models with upcoming releases to guide your timing.",
+    hybrid_response: "I understand. Together we'll evaluate if waiting is the best move.",
+    text_roleplay_prompt: "Mention next model year. 'We'll wait for the next model.'",
+    voice_roleplay_prompt: "We're considering upcoming models for better features.",
+    difficulty: 2,
+    emotion_tone: "Curious",
+    sales_stage: "Prospecting",
+    tags: ["timing", "new models", "planning"],
+  },
+  {
+    id: "AS-TR-040",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're concerned about safety ratings of the car.",
+    buyer_mindset: "Safety-conscious and cautious.",
+    classic_response: "We can provide official safety ratings and test results for transparency.",
+    modern_response: "Absolutely — safety is non-negotiable, and we'll provide all data to build confidence.",
+    hybrid_response: "I understand. Together we'll ensure your vehicle meets the highest safety standards.",
+    text_roleplay_prompt: "Mention safety rating concern. 'We're worried about safety ratings.'",
+    voice_roleplay_prompt: "Vehicle safety is very important for us.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "safety", "ratings"],
+  },
+  {
+    id: "AS-N-041",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need cargo space for hobbies and equipment.",
+    buyer_mindset: "Functional and activity-driven needs.",
+    classic_response: "We can focus on SUVs, wagons, or hatchbacks with ample cargo space.",
+    modern_response: "Absolutely — we'll ensure your vehicle accommodates all your gear.",
+    hybrid_response: "I get it. Together we'll select a car that meets your cargo needs.",
+    text_roleplay_prompt: "Mention cargo need. 'We need plenty of cargo space.'",
+    voice_roleplay_prompt: "Cargo capacity is essential for our hobbies.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "cargo", "functionality"],
+  },
+  {
+    id: "AS-F-042",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want remote start and keyless entry.",
+    buyer_mindset: "Convenience-focused, tech-oriented.",
+    classic_response: "We can show models with remote start and keyless features for convenience.",
+    modern_response: "Absolutely — we'll focus on vehicles that simplify your daily routine.",
+    hybrid_response: "I understand. Together we'll pick a car with the convenience features you want.",
+    text_roleplay_prompt: "Mention remote start/keyless. 'We want remote start and keyless entry.'",
+    voice_roleplay_prompt: "Convenience tech is very important for us.",
+    difficulty: 2,
+    emotion_tone: "Excited",
+    sales_stage: "Presentation",
+    tags: ["feature", "technology", "convenience"],
+  },
+  {
+    id: "AS-P-043",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We're concerned about long-term maintenance costs.",
+    buyer_mindset: "Budget-conscious, long-term planning.",
+    classic_response: "We can provide data on typical maintenance costs and reliability.",
+    modern_response: "Absolutely — we'll consider both purchase price and ongoing costs for a complete picture.",
+    hybrid_response: "I get it. Together we'll ensure the vehicle fits both purchase and maintenance budgets.",
+    text_roleplay_prompt: "Mention maintenance costs. 'We're concerned about long-term maintenance.'",
+    voice_roleplay_prompt: "We want to consider total cost of ownership.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "maintenance", "long-term"],
+  },
+  {
+    id: "AS-T-044",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until our bonus comes in.",
+    buyer_mindset: "Timing purchase based on expected income.",
+    classic_response: "We can reserve a vehicle now and coordinate the purchase with your bonus timing.",
+    modern_response: "Makes sense — let's plan ahead so you're ready when your bonus arrives.",
+    hybrid_response: "I understand. Together we'll time the purchase to align with your financial situation.",
+    text_roleplay_prompt: "Mention bonus timing. 'We'll wait for our bonus.'",
+    voice_roleplay_prompt: "We're planning to buy when our bonus comes through.",
+    difficulty: 2,
+    emotion_tone: "Neutral",
+    sales_stage: "Prospecting",
+    tags: ["timing", "financial planning", "income"],
+  },
+  {
+    id: "AS-TR-045",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're concerned about the dealership's reputation and service history.",
+    buyer_mindset: "Wants reliability and confidence in the dealership.",
+    classic_response: "We can provide testimonials, ratings, and service records to ensure peace of mind.",
+    modern_response: "Absolutely — transparency and reputation matter; we'll review everything openly.",
+    hybrid_response: "I understand. Together we'll ensure you feel confident in your choice of dealership.",
+    text_roleplay_prompt: "Mention dealership trust. 'We're concerned about the dealer's reputation.'",
+    voice_roleplay_prompt: "We need assurance on dealership reliability and past service.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["trust", "reputation", "dealer"],
+  },
+  {
+    id: "AS-N-046",
+    category: "Need",
+    industry: "Auto Sales",
+    objection: "We need a vehicle that can handle winter weather conditions.",
+    buyer_mindset: "Practical, safety-conscious, and climate-aware.",
+    classic_response: "We can focus on AWD/4WD vehicles with good winter performance and traction.",
+    modern_response: "Absolutely — we'll prioritize vehicles designed for safe driving in winter conditions.",
+    hybrid_response: "I get it. Together we'll select a car that keeps you safe and comfortable in cold weather.",
+    text_roleplay_prompt: "Mention winter need. 'We need a car suitable for winter.'",
+    voice_roleplay_prompt: "Winter weather performance is very important for us.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["need", "weather", "safety"],
+  },
+  {
+    id: "AS-F-047",
+    category: "Feature",
+    industry: "Auto Sales",
+    objection: "We want advanced driver-assistance features like lane-keeping and collision alerts.",
+    buyer_mindset: "Safety and technology-focused.",
+    classic_response: "We can show vehicles with cutting-edge safety and driver-assist features.",
+    modern_response: "Absolutely — we'll focus on models that enhance safety through technology.",
+    hybrid_response: "I understand. Together we'll pick a car with the latest driver-assistance features.",
+    text_roleplay_prompt: "Mention driver-assistance features. 'We want advanced safety tech.'",
+    voice_roleplay_prompt: "Safety tech is a priority for us.",
+    difficulty: 3,
+    emotion_tone: "Excited",
+    sales_stage: "Presentation",
+    tags: ["feature", "safety", "technology"],
+  },
+  {
+    id: "AS-P-048",
+    category: "Price",
+    industry: "Auto Sales",
+    objection: "We're worried about the interest rate and financing terms.",
+    buyer_mindset: "Budget-conscious, looking for best financial terms.",
+    classic_response: "We can review all financing options and find terms that suit your budget.",
+    modern_response: "Absolutely — we'll ensure financing is flexible and affordable for you.",
+    hybrid_response: "I get it. Together we'll select financing that fits both your needs and budget.",
+    text_roleplay_prompt: "Mention financing concern. 'We're worried about interest rates.'",
+    voice_roleplay_prompt: "We want affordable and clear financing options.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["price", "financing", "interest rates"],
+  },
+  {
+    id: "AS-T-049",
+    category: "Timing",
+    industry: "Auto Sales",
+    objection: "We want to wait until the end of the month for dealer incentives.",
+    buyer_mindset: "Looking for timing-based discounts.",
+    classic_response: "We can analyze current deals and see if waiting provides significant savings.",
+    modern_response: "Makes sense — we'll plan strategically to maximize incentives without missing out.",
+    hybrid_response: "I understand. Together we'll decide if waiting is worth it.",
+    text_roleplay_prompt: "Mention waiting for incentives. 'We'll wait until month-end.'",
+    voice_roleplay_prompt: "Timing purchases around incentives is important.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Prospecting",
+    tags: ["timing", "incentives", "deals"],
+  },
+  {
+    id: "AS-TR-050",
+    category: "Trust",
+    industry: "Auto Sales",
+    objection: "We're concerned about resale value and long-term reliability.",
+    buyer_mindset: "Wants confidence in vehicle investment over time.",
+    classic_response: "We can provide data on resale values and reliability ratings for your chosen model.",
+    modern_response:
+      "Absolutely — we'll ensure you're confident in the long-term value and performance of your vehicle.",
+    hybrid_response: "I understand. Together we'll select a car that maintains value and reliability over time.",
+    text_roleplay_prompt: "Mention resale/reliability concern. 'We're worried about resale value.'",
+    voice_roleplay_prompt: "We want a car that holds value and is reliable.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["trust", "resale", "reliability"],
+  },
+]
+
+interface AutoSalesObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function AutoSalesObjectionHandling({ userData }: AutoSalesObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedIndustry, setSelectedIndustry] = useState<string>("All")
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All")
+  const [selectedCategory, setSelectedCategory] = useState<string>("All")
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+
+  const industries = ["All", ...Array.from(new Set(objectionData.map((item) => item.industry)))]
+  const difficulties = ["All", ...Array.from(new Set(objectionData.map((item) => String(item.difficulty))))]
+  const categories = ["All", ...Array.from(new Set(objectionData.map((item) => item.category)))]
+
+  const filteredData = objectionData.filter((item) => {
+    const matchesSearch =
+      item.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+
+    const matchesIndustry = selectedIndustry === "All" || item.industry === selectedIndustry
+    const matchesDifficulty = selectedDifficulty === "All" || String(item.difficulty) === selectedDifficulty
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory
+
+    return matchesSearch && matchesIndustry && matchesDifficulty && matchesCategory
+  })
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Auto Sales Objection Handling</h1>
+          <p className="text-sm text-muted-foreground">
+            Master automotive sales objections with proven response frameworks and roleplay scenarios
+          </p>
+        </div>
+      </div>
+
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search objections, categories, or tags..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Industry: {selectedIndustry}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {industries.map((industry) => (
+                  <DropdownMenuItem key={industry} onClick={() => setSelectedIndustry(industry)}>
+                    {industry}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Difficulty: {selectedDifficulty}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {difficulties.map((difficulty) => (
+                  <DropdownMenuItem key={difficulty} onClick={() => setSelectedDifficulty(difficulty)}>
+                    {difficulty}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Category: {selectedCategory}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {categories.map((category) => (
+                  <DropdownMenuItem key={category} onClick={() => setSelectedCategory(category)}>
+                    {category}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {(selectedIndustry !== "All" || selectedDifficulty !== "All" || selectedCategory !== "All") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedIndustry("All")
+                  setSelectedDifficulty("All")
+                  setSelectedCategory("All")
+                }}
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+
+          <div className="text-sm text-muted-foreground">
+            Showing {filteredData.length} of {objectionData.length} scenarios
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {filteredData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No objection scenarios found. Try adjusting your filters.</p>
+            </div>
+          ) : (
+            filteredData.map((item) => (
+              <Card key={item.id} className="p-6">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
+                          {item.industry}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground">
+                          Difficulty: {item.difficulty}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                          {item.category}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">{item.objection}</h3>
+                      <p className="text-sm text-muted-foreground">{item.buyer_mindset}</p>
+                    </div>
+                  </div>
+
+                  {expandedCard === item.id ? (
+                    <div className="space-y-4 pt-4 border-t">
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Classic Response</h4>
+                        <p className="text-sm text-muted-foreground">{item.classic_response}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Modern Response</h4>
+                        <p className="text-sm text-muted-foreground">{item.modern_response}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Hybrid Response (Recommended)</h4>
+                        <p className="text-sm text-muted-foreground">{item.hybrid_response}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Text Roleplay Prompt</h4>
+                        <p className="text-sm text-muted-foreground italic">{item.text_roleplay_prompt}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Voice Roleplay Prompt</h4>
+                        <p className="text-sm text-muted-foreground italic">{item.voice_roleplay_prompt}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Tags</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {item.tags.map((tag) => (
+                            <span key={tag} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <Button variant="outline" size="sm" onClick={() => setExpandedCard(null)}>
+                        Show Less
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button variant="outline" size="sm" onClick={() => setExpandedCard(item.id)}>
+                      View Response Frameworks
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
