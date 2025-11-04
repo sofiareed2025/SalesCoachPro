@@ -23,8 +23,17 @@ export default function NLPObjections() {
   const [analyzing, setAnalyzing] = useState(false);
 
   // Fetch objections from API
-  const { data: allObjections = [], isLoading } = useQuery<Objection[]>({
-    queryKey: ["/api/objections", selectedIndustry],
+  const { data: allObjections = [], isLoading, isError, error, refetch } = useQuery<Objection[]>({
+    queryKey: ["/api/objections", { industry: selectedIndustry }],
+    queryFn: async () => {
+      const params = new URLSearchParams({ industry: selectedIndustry });
+      const response = await fetch(`/api/objections?${params}`);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ error: "Failed to fetch objections" }));
+        throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    },
     enabled: !!selectedIndustry,
   });
 
@@ -93,6 +102,24 @@ export default function NLPObjections() {
                 {isLoading ? (
                   <div className="py-8 text-center text-muted-foreground">
                     <p className="text-sm">Loading objections...</p>
+                  </div>
+                ) : isError ? (
+                  <div className="py-8 text-center space-y-3">
+                    <AlertCircle className="h-12 w-12 mx-auto mb-2 text-destructive opacity-50" />
+                    <p className="text-sm text-muted-foreground">
+                      Failed to load objections
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {error instanceof Error ? error.message : "An error occurred"}
+                    </p>
+                    <Button
+                      onClick={() => refetch()}
+                      variant="outline"
+                      size="sm"
+                      data-testid="button-retry"
+                    >
+                      Try Again
+                    </Button>
                   </div>
                 ) : currentObjections.length === 0 ? (
                   <div className="py-8 text-center text-muted-foreground">
