@@ -11,67 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
-import { Shield, AlertCircle, CheckCircle, TrendingUp, Sparkles } from "lucide-react";
-import { industryTypes } from "@shared/schema";
-
-type ObjectionCategory = "Price" | "Timing" | "Trust" | "Need" | "Authority";
-
-interface Objection {
-  id: string;
-  objection: string;
-  category: ObjectionCategory;
-  difficulty: string;
-  suggestedResponses: string[];
-}
-
-const sampleObjections: Record<string, Objection[]> = {
-  "Auto Sales": [
-    {
-      id: "1",
-      objection: "I need to think about it.",
-      category: "Timing",
-      difficulty: "Beginner",
-      suggestedResponses: [
-        "I completely understand. What specific aspect would you like to think about?",
-        "That's a great idea. May I ask what concerns you want to consider?",
-      ],
-    },
-    {
-      id: "2",
-      objection: "Your price is too high compared to the competition.",
-      category: "Price",
-      difficulty: "Intermediate",
-      suggestedResponses: [
-        "I appreciate that. Let's look at the total value you're getting, not just the sticker price.",
-        "What specific competitor are you comparing us to? I'd love to show you the differences.",
-      ],
-    },
-  ],
-  "Mortgage": [
-    {
-      id: "3",
-      objection: "I'm not sure if now is the right time to buy.",
-      category: "Timing",
-      difficulty: "Beginner",
-      suggestedResponses: [
-        "That's a valid concern. Let's review the current market conditions together.",
-        "What would make you feel more confident that the timing is right?",
-      ],
-    },
-  ],
-  "Real Estate": [
-    {
-      id: "4",
-      objection: "I want to wait for prices to drop.",
-      category: "Timing",
-      difficulty: "Intermediate",
-      suggestedResponses: [
-        "I understand. Let me share some market data with you about price trends in this area.",
-        "While waiting is an option, let's calculate what you might gain versus what you could lose.",
-      ],
-    },
-  ],
-};
+import { Shield, AlertCircle, CheckCircle, TrendingUp, Sparkles, Info } from "lucide-react";
+import { industryTypes, type Objection } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
 
 export default function NLPObjections() {
   const [selectedIndustry, setSelectedIndustry] = useState("");
@@ -80,7 +22,13 @@ export default function NLPObjections() {
   const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
 
-  const currentObjections = selectedIndustry ? sampleObjections[selectedIndustry] || [] : [];
+  // Fetch objections from API
+  const { data: allObjections = [], isLoading } = useQuery<Objection[]>({
+    queryKey: ["/api/objections", selectedIndustry],
+    enabled: !!selectedIndustry,
+  });
+
+  const currentObjections = allObjections;
 
   const handleAnalyze = async () => {
     if (!userResponse.trim()) return;
@@ -141,37 +89,54 @@ export default function NLPObjections() {
 
             {selectedIndustry && (
               <div className="space-y-3">
-                <Label>Common Objections</Label>
-                {currentObjections.map((obj) => (
-                  <Card
-                    key={obj.id}
-                    className={`cursor-pointer hover-elevate active-elevate-2 ${
-                      selectedObjection?.id === obj.id ? "border-primary" : ""
-                    }`}
-                    onClick={() => {
-                      setSelectedObjection(obj);
-                      setUserResponse("");
-                      setAiAnalysis(null);
-                    }}
-                    data-testid={`objection-card-${obj.id}`}
-                  >
-                    <CardContent className="p-4">
-                      <div className="space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-medium leading-snug">{obj.objection}</p>
+                <Label>Common Objections ({isLoading ? "..." : currentObjections.length})</Label>
+                {isLoading ? (
+                  <div className="py-8 text-center text-muted-foreground">
+                    <p className="text-sm">Loading objections...</p>
+                  </div>
+                ) : currentObjections.length === 0 ? (
+                  <div className="py-8 text-center text-muted-foreground">
+                    <p className="text-sm">No objections found for this industry</p>
+                  </div>
+                ) : (
+                  currentObjections.map((obj) => (
+                    <Card
+                      key={obj.id}
+                      className={`cursor-pointer hover-elevate active-elevate-2 ${
+                        selectedObjection?.id === obj.id ? "border-primary" : ""
+                      }`}
+                      onClick={() => {
+                        setSelectedObjection(obj);
+                        setUserResponse("");
+                        setAiAnalysis(null);
+                      }}
+                      data-testid={`objection-card-${obj.id}`}
+                    >
+                      <CardContent className="p-4">
+                        <div className="space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm font-medium leading-snug">{obj.objection}</p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Badge variant="secondary" className="text-xs">
+                              {obj.category}
+                            </Badge>
+                            {obj.difficulty && (
+                              <Badge variant="outline" className="text-xs">
+                                Level {obj.difficulty}
+                              </Badge>
+                            )}
+                            {obj.emotionTone && (
+                              <Badge variant="outline" className="text-xs">
+                                {obj.emotionTone}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex gap-2">
-                          <Badge variant="secondary" className="text-xs">
-                            {obj.category}
-                          </Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {obj.difficulty}
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
               </div>
             )}
           </CardContent>
@@ -237,18 +202,107 @@ export default function NLPObjections() {
                       </CardContent>
                     </Card>
 
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Suggested Responses</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        {selectedObjection.suggestedResponses.map((response, idx) => (
-                          <div key={idx} className="p-3 bg-muted rounded-md">
-                            <p className="text-sm">{response}</p>
-                          </div>
-                        ))}
-                      </CardContent>
-                    </Card>
+                    {/* Buyer Mindset */}
+                    {selectedObjection.buyerMindset && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg flex items-center gap-2">
+                            <Info className="h-5 w-5 text-primary" />
+                            Buyer Mindset
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-muted-foreground">{selectedObjection.buyerMindset}</p>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* NLP Technique & Response */}
+                    {(selectedObjection.nlpTechnique || selectedObjection.nlpResponse) && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">NLP Technique</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {selectedObjection.nlpTechnique && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Technique:</p>
+                              <Badge variant="secondary">{selectedObjection.nlpTechnique}</Badge>
+                            </div>
+                          )}
+                          {selectedObjection.nlpResponse && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">NLP Response:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm">{selectedObjection.nlpResponse}</p>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Classic/Modern/Hybrid Responses */}
+                    {(selectedObjection.classicResponse || selectedObjection.modernResponse || selectedObjection.hybridResponse) && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">Response Frameworks</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {selectedObjection.classicResponse && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Classic Response:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm">{selectedObjection.classicResponse}</p>
+                              </div>
+                            </div>
+                          )}
+                          {selectedObjection.modernResponse && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Modern Response:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm">{selectedObjection.modernResponse}</p>
+                              </div>
+                            </div>
+                          )}
+                          {selectedObjection.hybridResponse && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Hybrid Response:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm">{selectedObjection.hybridResponse}</p>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Roleplay Prompts */}
+                    {(selectedObjection.roleplayPrompt || selectedObjection.voiceRoleplayPrompt) && (
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="text-lg">Practice Tips</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          {selectedObjection.roleplayPrompt && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Roleplay Guidance:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm italic">{selectedObjection.roleplayPrompt}</p>
+                              </div>
+                            </div>
+                          )}
+                          {selectedObjection.voiceRoleplayPrompt && (
+                            <div>
+                              <p className="text-sm font-medium mb-2">Voice Practice:</p>
+                              <div className="p-3 bg-muted rounded-md">
+                                <p className="text-sm italic">{selectedObjection.voiceRoleplayPrompt}</p>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )}
 
                     <div className="flex gap-4">
                       <Button onClick={handleReset} variant="outline" className="flex-1" data-testid="button-try-again">
