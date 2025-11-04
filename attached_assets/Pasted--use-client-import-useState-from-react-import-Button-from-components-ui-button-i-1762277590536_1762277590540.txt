@@ -1,0 +1,1106 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
+const objectionData = [
+  {
+    id: "DS-001",
+    category: "Product Sales",
+    objection: "I'm not confident in my ability to sell this product.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Confidence Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll guide you step by step with proven scripts and techniques [slow, structured tone] …You'll feel confident and prepared [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize confidence and preparation.",
+  },
+  {
+    id: "DS-002",
+    category: "Recruitment",
+    objection: "I'm worried I won't be able to recruit anyone.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Empowerment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you simple, effective recruitment strategies [slow, structured tone] …You'll feel empowered and capable [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize empowerment and capability.",
+  },
+  {
+    id: "DS-003",
+    category: "Product Sales",
+    objection: "I don't think I have the right personality for sales.",
+    mindset: "Insecure, doubtful",
+    nlp_technique: "Rapport + Reframing",
+    nlp_response:
+      "I understand… [pause, calm tone] …Sales isn't about personality—it's about connection and authenticity [slow, structured tone] …You'll feel natural and effective [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, slow pace, emphasize authenticity and connection.",
+  },
+  {
+    id: "DS-004",
+    category: "Recruitment",
+    objection: "I'm afraid of rejection when recruiting.",
+    mindset: "Fearful, hesitant",
+    nlp_technique: "Rapport + Resilience Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you how to handle rejection positively [slow, structured tone] …You'll feel resilient and motivated [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize resilience and positivity.",
+  },
+  {
+    id: "DS-005",
+    category: "Product Sales",
+    objection: "I'm not sure how to explain the product benefits clearly.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Clarity Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide simple, clear scripts to explain benefits [slow, structured tone] …You'll feel confident and articulate [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and confidence.",
+  },
+  {
+    id: "DS-006",
+    category: "Recruitment",
+    objection: "I'm worried about managing a team.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Leadership Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you leadership skills and team management strategies [slow, structured tone] …You'll feel capable and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize leadership and capability.",
+  },
+  {
+    id: "DS-007",
+    category: "Product Sales",
+    objection: "I'm concerned about handling customer objections.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Objection Handling Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide proven objection-handling techniques [slow, structured tone] …You'll feel prepared and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize preparation and confidence.",
+  },
+  {
+    id: "DS-008",
+    category: "Recruitment",
+    objection: "I'm not sure how to approach potential recruits.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Approach Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you natural, conversational approaches [slow, structured tone] …You'll feel comfortable and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize comfort and effectiveness.",
+  },
+  {
+    id: "DS-009",
+    category: "Product Sales",
+    objection: "I'm worried about coming across as pushy.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Ethical Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach consultative selling techniques [slow, structured tone] …You'll feel authentic and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize authenticity and ethical persuasion.",
+  },
+  {
+    id: "DS-010",
+    category: "Recruitment",
+    objection: "I'm concerned about the time commitment required.",
+    mindset: "Busy, hesitant",
+    nlp_technique: "Rapport + Time Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll show you efficient strategies to maximize results [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize efficiency and organization.",
+  },
+  {
+    id: "DS-011",
+    category: "Product Sales",
+    objection: "I'm not confident in my product knowledge.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Knowledge Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide comprehensive training and resources [slow, structured tone] …You'll feel knowledgeable and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize knowledge and confidence.",
+  },
+  {
+    id: "DS-012",
+    category: "Recruitment",
+    objection: "I'm worried about training new recruits.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Training Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide training systems and support [slow, structured tone] …You'll feel capable and supported [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize capability and support.",
+  },
+  {
+    id: "DS-013",
+    category: "Product Sales",
+    objection: "I'm unsure how to close sales effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Closing Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you proven closing techniques [slow, structured tone] …You'll feel confident and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize confidence and closing skills.",
+  },
+  {
+    id: "DS-014",
+    category: "Recruitment",
+    objection: "I'm concerned about finding the right people to recruit.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Targeting Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you how to identify ideal candidates [slow, structured tone] …You'll feel strategic and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize strategy and effectiveness.",
+  },
+  {
+    id: "DS-015",
+    category: "Product Sales",
+    objection: "I'm worried about handling price objections.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you to reframe price as value [slow, structured tone] …You'll feel confident and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and confidence.",
+  },
+  {
+    id: "DS-016",
+    category: "Recruitment",
+    objection: "I'm not sure how to motivate my team.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Motivation Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you motivation and recognition strategies [slow, structured tone] …You'll feel inspiring and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize inspiration and motivation.",
+  },
+  {
+    id: "DS-017",
+    category: "Product Sales",
+    objection: "I'm concerned about building trust with customers.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Trust Building Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you trust-building techniques [slow, structured tone] …You'll feel authentic and trustworthy [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize authenticity and trust.",
+  },
+  {
+    id: "DS-018",
+    category: "Recruitment",
+    objection: "I'm worried about competing with other recruiters.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Differentiation Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you unique positioning strategies [slow, structured tone] …You'll feel confident and distinctive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize differentiation and confidence.",
+  },
+  {
+    id: "DS-019",
+    category: "Product Sales",
+    objection: "I'm not confident in my communication skills.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Communication Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide communication training and practice [slow, structured tone] …You'll feel articulate and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize communication and confidence.",
+  },
+  {
+    id: "DS-020",
+    category: "Recruitment",
+    objection: "I'm concerned about maintaining team morale.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Morale Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you team-building and recognition strategies [slow, structured tone] …You'll feel supportive and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize support and team building.",
+  },
+  {
+    id: "DS-021",
+    category: "Product Sales",
+    objection: "I'm worried about following up with leads effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Follow-up Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide follow-up systems and scripts [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize organization and follow-up.",
+  },
+  {
+    id: "DS-022",
+    category: "Recruitment",
+    objection: "I'm not sure how to present the opportunity convincingly.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Presentation Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you compelling presentation techniques [slow, structured tone] …You'll feel persuasive and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize persuasion and confidence.",
+  },
+  {
+    id: "DS-023",
+    category: "Product Sales",
+    objection: "I'm concerned about handling difficult customers.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Conflict Resolution Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you conflict resolution strategies [slow, structured tone] …You'll feel calm and capable [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize calmness and capability.",
+  },
+  {
+    id: "DS-024",
+    category: "Recruitment",
+    objection: "I'm worried about setting realistic expectations for recruits.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Transparency Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you honest, transparent communication [slow, structured tone] …You'll feel ethical and trustworthy [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize ethics and transparency.",
+  },
+  {
+    id: "DS-025",
+    category: "Product Sales",
+    objection: "I'm not sure how to differentiate from competitors.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Unique Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll help you identify and communicate unique benefits [slow, structured tone] …You'll feel distinctive and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize uniqueness and persuasion.",
+  },
+  {
+    id: "DS-026",
+    category: "Product Sales",
+    objection: "I'm worried about maintaining consistent sales.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Consistency Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you systems for consistent prospecting [slow, structured tone] …You'll feel organized and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize systems and consistency.",
+  },
+  {
+    id: "DS-027",
+    category: "Recruitment",
+    objection: "I'm not confident in my leadership abilities.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Leadership Development Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide leadership training and mentorship [slow, structured tone] …You'll feel capable and inspiring [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize leadership and capability.",
+  },
+  {
+    id: "DS-028",
+    category: "Product Sales",
+    objection: "I'm concerned about managing customer expectations.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Expectation Management Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you clear communication strategies [slow, structured tone] …You'll feel confident and transparent [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize clarity and transparency.",
+  },
+  {
+    id: "DS-029",
+    category: "Recruitment",
+    objection: "I'm worried about supporting struggling team members.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Support Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide coaching tools and support systems [slow, structured tone] …You'll feel supportive and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize support and coaching.",
+  },
+  {
+    id: "DS-030",
+    category: "Product Sales",
+    objection: "I'm not sure how to build long-term customer relationships.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Relationship Building Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you relationship-building strategies [slow, structured tone] …You'll feel connected and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize connection and relationships.",
+  },
+  {
+    id: "DS-031",
+    category: "Recruitment",
+    objection: "I'm concerned about balancing recruitment with sales.",
+    mindset: "Overwhelmed, hesitant",
+    nlp_technique: "Rapport + Balance Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you time management strategies [slow, structured tone] …You'll feel balanced and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize balance and time management.",
+  },
+  {
+    id: "DS-032",
+    category: "Product Sales",
+    objection: "I'm worried about handling technical product questions.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Technical Knowledge Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide technical training and resources [slow, structured tone] …You'll feel knowledgeable and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize knowledge and confidence.",
+  },
+  {
+    id: "DS-033",
+    category: "Recruitment",
+    objection: "I'm not sure how to identify high-potential recruits.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Assessment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you assessment criteria and techniques [slow, structured tone] …You'll feel strategic and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize strategy and assessment.",
+  },
+  {
+    id: "DS-034",
+    category: "Product Sales",
+    objection: "I'm concerned about maintaining product enthusiasm.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Enthusiasm Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you techniques to stay motivated [slow, structured tone] …You'll feel energized and passionate [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize energy and passion.",
+  },
+  {
+    id: "DS-035",
+    category: "Recruitment",
+    objection: "I'm worried about team retention.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Retention Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you engagement and recognition strategies [slow, structured tone] …You'll feel supportive and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize engagement and retention.",
+  },
+  {
+    id: "DS-036",
+    category: "Product Sales",
+    objection: "I'm not confident in my negotiation skills.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Negotiation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide negotiation training and practice [slow, structured tone] …You'll feel confident and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize negotiation and confidence.",
+  },
+  {
+    id: "DS-037",
+    category: "Recruitment",
+    objection: "I'm concerned about creating a positive team culture.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Culture Building Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you culture-building strategies [slow, structured tone] …You'll feel inspiring and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize culture and inspiration.",
+  },
+  {
+    id: "DS-038",
+    category: "Product Sales",
+    objection: "I'm worried about handling customer complaints.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Service Recovery Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you complaint resolution techniques [slow, structured tone] …You'll feel calm and capable [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize calmness and resolution.",
+  },
+  {
+    id: "DS-039",
+    category: "Recruitment",
+    objection: "I'm not sure how to conduct effective team meetings.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Meeting Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide meeting structures and agendas [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize organization and effectiveness.",
+  },
+  {
+    id: "DS-040",
+    category: "Product Sales",
+    objection: "I'm concerned about staying updated on product changes.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Continuous Learning Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide regular updates and training [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize learning and confidence.",
+  },
+  {
+    id: "DS-041",
+    category: "Recruitment",
+    objection: "I'm worried about providing ongoing support to my team.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Support Systems Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create support systems and resources [slow, structured tone] …You'll feel capable and supportive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize support and capability.",
+  },
+  {
+    id: "DS-042",
+    category: "Product Sales",
+    objection: "I'm not sure how to handle multiple prospects simultaneously.",
+    mindset: "Overwhelmed, hesitant",
+    nlp_technique: "Rapport + Organization Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you organization and prioritization systems [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize organization and prioritization.",
+  },
+  {
+    id: "DS-043",
+    category: "Recruitment",
+    objection: "I'm concerned about setting achievable team goals.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Goal Setting Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you SMART goal-setting techniques [slow, structured tone] …You'll feel strategic and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize strategy and goal-setting.",
+  },
+  {
+    id: "DS-044",
+    category: "Product Sales",
+    objection: "I'm worried about maintaining professional boundaries.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Boundary Setting Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you professional boundary strategies [slow, structured tone] …You'll feel confident and ethical [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize professionalism and ethics.",
+  },
+  {
+    id: "DS-045",
+    category: "Recruitment",
+    objection: "I'm not confident in my ability to inspire others.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Inspiration Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you inspirational communication techniques [slow, structured tone] …You'll feel inspiring and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize inspiration and confidence.",
+  },
+  {
+    id: "DS-046",
+    category: "Product Sales",
+    objection: "I'm concerned about adapting to different customer personalities.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Adaptability Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you personality assessment and adaptation [slow, structured tone] …You'll feel flexible and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize adaptability and flexibility.",
+  },
+  {
+    id: "DS-047",
+    category: "Recruitment",
+    objection: "I'm worried about managing team conflicts.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Conflict Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you conflict resolution strategies [slow, structured tone] …You'll feel calm and capable [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize calmness and conflict resolution.",
+  },
+  {
+    id: "DS-048",
+    category: "Product Sales",
+    objection: "I'm not sure how to create urgency without pressure.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Ethical Urgency Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you authentic urgency techniques [slow, structured tone] …You'll feel ethical and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize ethics and authenticity.",
+  },
+  {
+    id: "DS-049",
+    category: "Recruitment",
+    objection: "I'm concerned about recognizing and rewarding team achievements.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Recognition Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you recognition and reward strategies [slow, structured tone] …You'll feel appreciative and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize recognition and appreciation.",
+  },
+  {
+    id: "DS-050",
+    category: "Product Sales",
+    objection: "I'm worried about maintaining work-life balance.",
+    mindset: "Overwhelmed, hesitant",
+    nlp_technique: "Rapport + Balance Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you time management and boundary strategies [slow, structured tone] …You'll feel balanced and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize balance and boundaries.",
+  },
+  {
+    id: "DS-051",
+    category: "Product Sales",
+    objection: "I'm not confident in my presentation skills.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Presentation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide presentation training and practice [slow, structured tone] …You'll feel confident and articulate [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize confidence and presentation.",
+  },
+  {
+    id: "DS-052",
+    category: "Recruitment",
+    objection: "I'm worried about duplicating success with my team.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Duplication Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you systems for duplicating success [slow, structured tone] …You'll feel strategic and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize systems and duplication.",
+  },
+  {
+    id: "DS-053",
+    category: "Product Sales",
+    objection: "I'm concerned about handling skeptical customers.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Trust Building Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you trust-building techniques [slow, structured tone] …You'll feel authentic and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize authenticity and trust.",
+  },
+  {
+    id: "DS-054",
+    category: "Recruitment",
+    objection: "I'm not sure how to develop leaders within my team.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Leadership Development Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you leadership development strategies [slow, structured tone] …You'll feel empowering and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize empowerment and leadership.",
+  },
+  {
+    id: "DS-055",
+    category: "Product Sales",
+    objection: "I'm worried about staying motivated during slow periods.",
+    mindset: "Discouraged, hesitant",
+    nlp_technique: "Rapport + Motivation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you motivation and mindset strategies [slow, structured tone] …You'll feel resilient and motivated [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize resilience and motivation.",
+  },
+  {
+    id: "DS-056",
+    category: "Recruitment",
+    objection: "I'm concerned about maintaining team accountability.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Accountability Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you accountability systems and strategies [slow, structured tone] …You'll feel confident and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize accountability and confidence.",
+  },
+  {
+    id: "DS-057",
+    category: "Product Sales",
+    objection: "I'm not sure how to leverage social media for sales.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Social Media Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you social media strategies [slow, structured tone] …You'll feel confident and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize social media and confidence.",
+  },
+  {
+    id: "DS-058",
+    category: "Recruitment",
+    objection: "I'm worried about providing constructive feedback.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Feedback Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you constructive feedback techniques [slow, structured tone] …You'll feel supportive and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize support and feedback.",
+  },
+  {
+    id: "DS-059",
+    category: "Product Sales",
+    objection: "I'm concerned about building credibility quickly.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Credibility Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you credibility-building strategies [slow, structured tone] …You'll feel authoritative and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize authority and credibility.",
+  },
+  {
+    id: "DS-060",
+    category: "Recruitment",
+    objection: "I'm not sure how to celebrate team wins effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Celebration Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you celebration and recognition strategies [slow, structured tone] …You'll feel appreciative and inspiring [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize celebration and appreciation.",
+  },
+  {
+    id: "DS-061",
+    category: "Product Sales",
+    objection: "I'm worried about handling competitive comparisons.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Differentiation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you competitive positioning strategies [slow, structured tone] …You'll feel confident and distinctive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize differentiation and confidence.",
+  },
+  {
+    id: "DS-062",
+    category: "Recruitment",
+    objection: "I'm concerned about maintaining consistent communication.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Communication Systems Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create communication systems and schedules [slow, structured tone] …You'll feel organized and connected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize organization and communication.",
+  },
+  {
+    id: "DS-063",
+    category: "Product Sales",
+    objection: "I'm not confident in my storytelling abilities.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Storytelling Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you storytelling techniques [slow, structured tone] …You'll feel engaging and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize storytelling and engagement.",
+  },
+  {
+    id: "DS-064",
+    category: "Recruitment",
+    objection: "I'm worried about identifying and addressing team weaknesses.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Development Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you assessment and development strategies [slow, structured tone] …You'll feel supportive and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize support and development.",
+  },
+  {
+    id: "DS-065",
+    category: "Product Sales",
+    objection: "I'm concerned about managing customer expectations realistically.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Transparency Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you honest communication strategies [slow, structured tone] …You'll feel ethical and trustworthy [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize ethics and transparency.",
+  },
+  {
+    id: "DS-066",
+    category: "Recruitment",
+    objection: "I'm not sure how to create effective training programs.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Training Design Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide training templates and strategies [slow, structured tone] …You'll feel capable and organized [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize capability and organization.",
+  },
+  {
+    id: "DS-067",
+    category: "Product Sales",
+    objection: "I'm worried about maintaining enthusiasm over time.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Sustained Motivation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you motivation maintenance strategies [slow, structured tone] …You'll feel energized and passionate [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize energy and sustained motivation.",
+  },
+  {
+    id: "DS-068",
+    category: "Recruitment",
+    objection: "I'm concerned about fostering team collaboration.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Collaboration Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you collaboration-building strategies [slow, structured tone] …You'll feel unifying and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize collaboration and unity.",
+  },
+  {
+    id: "DS-069",
+    category: "Product Sales",
+    objection: "I'm not sure how to handle gatekeepers effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Gatekeeper Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you gatekeeper navigation techniques [slow, structured tone] …You'll feel strategic and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize strategy and confidence.",
+  },
+  {
+    id: "DS-070",
+    category: "Recruitment",
+    objection: "I'm worried about maintaining team focus on goals.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Focus Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create goal-tracking and accountability systems [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize organization and focus.",
+  },
+  {
+    id: "DS-071",
+    category: "Product Sales",
+    objection: "I'm concerned about building rapport quickly.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Quick Connection Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you rapid rapport-building techniques [slow, structured tone] …You'll feel natural and connected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize connection and rapport.",
+  },
+  {
+    id: "DS-072",
+    category: "Recruitment",
+    objection: "I'm not sure how to handle team member departures.",
+    mindset: "Concerned, hesitant",
+    nlp_technique: "Rapport + Transition Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you transition management strategies [slow, structured tone] …You'll feel prepared and resilient [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize preparation and resilience.",
+  },
+  {
+    id: "DS-073",
+    category: "Product Sales",
+    objection: "I'm worried about asking for referrals.",
+    mindset: "Hesitant, uncomfortable",
+    nlp_technique: "Rapport + Referral Request Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you natural referral request techniques [slow, structured tone] …You'll feel comfortable and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize comfort and confidence.",
+  },
+  {
+    id: "DS-074",
+    category: "Recruitment",
+    objection: "I'm concerned about scaling my team effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Scaling Strategy Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you sustainable scaling strategies [slow, structured tone] …You'll feel strategic and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize strategy and scaling.",
+  },
+  {
+    id: "DS-075",
+    category: "Product Sales",
+    objection: "I'm not sure how to leverage testimonials effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Social Proof Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you testimonial integration strategies [slow, structured tone] …You'll feel credible and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize credibility and social proof.",
+  },
+  {
+    id: "DS-076",
+    category: "Product Sales",
+    objection: "I'm worried about keeping clients engaged long-term.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Engagement Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll implement follow-up routines and personalized check-ins [slow, structured tone] …You'll feel confident and connected [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize engagement and connection.",
+  },
+  {
+    id: "DS-077",
+    category: "Recruitment",
+    objection: "I'm afraid of being rejected by potential recruits.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Resilience Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll practice positive responses and mindset shifts for rejection [slow, structured tone] …You'll feel resilient and motivated [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize resilience and positivity.",
+  },
+  {
+    id: "DS-078",
+    category: "Product Sales",
+    objection: "I'm not confident in handling multiple client objections simultaneously.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Prioritization Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach strategies to address objections efficiently and calmly [slow, structured tone] …You'll feel confident and organized [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize prioritization and confidence.",
+  },
+  {
+    id: "DS-079",
+    category: "Recruitment",
+    objection: "I'm concerned I won't remember all the scripts and techniques.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Memory Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create structured scripts, prompts, and mnemonic devices [slow, structured tone] …You'll feel prepared and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize memory aids and preparation.",
+  },
+  {
+    id: "DS-080",
+    category: "Product Sales",
+    objection: "I'm worried about losing motivation during slow sales periods.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Motivation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll implement small wins and regular check-ins to maintain momentum [slow, structured tone] …You'll feel energized and motivated [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize motivation and momentum.",
+  },
+  {
+    id: "DS-081",
+    category: "Recruitment",
+    objection: "I'm not confident in closing recruitment conversations.",
+    mindset: "Insecure, hesitant",
+    nlp_technique: "Rapport + Closing Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll guide you through structured closing techniques [slow, structured tone] …You'll feel confident and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize closing and persuasion.",
+  },
+  {
+    id: "DS-082",
+    category: "Product Sales",
+    objection: "I'm concerned about differentiating my products from competitors.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Differentiation Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll highlight unique benefits and value propositions [slow, structured tone] …You'll feel persuasive and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize differentiation and value.",
+  },
+  {
+    id: "DS-083",
+    category: "Recruitment",
+    objection: "I'm worried about keeping recruits active and engaged long-term.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Engagement Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll implement consistent coaching, recognition, and communication strategies [slow, structured tone] …You'll feel empowered and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize engagement and coaching.",
+  },
+  {
+    id: "DS-084",
+    category: "Product Sales",
+    objection: "I'm not sure I'll be able to handle price objections.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach ways to reframe price objections as value opportunities [slow, structured tone] …You'll feel confident and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and persuasion.",
+  },
+  {
+    id: "DS-085",
+    category: "Recruitment",
+    objection: "I'm afraid I'll come off as pushy during recruitment.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Ethical Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach consultative and conversational techniques [slow, structured tone] …You'll feel authentic and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize ethical persuasion.",
+  },
+  {
+    id: "DS-086",
+    category: "Product Sales",
+    objection: "I'm worried I won't follow up effectively with clients.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Follow-up Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create simple, repeatable follow-up routines [slow, structured tone] …You'll feel organized and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize follow-up and organization.",
+  },
+  {
+    id: "DS-087",
+    category: "Recruitment",
+    objection: "I'm not sure how to inspire confidence in my recruits.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Confidence Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach strategies to project confidence and authority [slow, structured tone] …You'll feel assured and empowering [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize confidence and authority.",
+  },
+  {
+    id: "DS-088",
+    category: "Product Sales",
+    objection: "I'm concerned about handling objections without sounding scripted.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Natural Flow Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll practice conversational responses that feel authentic [slow, structured tone] …You'll feel natural and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize natural delivery.",
+  },
+  {
+    id: "DS-089",
+    category: "Recruitment",
+    objection: "I'm worried about maintaining momentum with my team.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Momentum Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll implement routines and recognition systems to maintain momentum [slow, structured tone] …You'll feel empowered and consistent [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize momentum and consistency.",
+  },
+  {
+    id: "DS-090",
+    category: "Product Sales",
+    objection: "I'm unsure how to handle multiple product objections at once.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Prioritization Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach prioritization techniques for handling multiple objections [slow, structured tone] …You'll feel confident and organized [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize prioritization and confidence.",
+  },
+  {
+    id: "DS-091",
+    category: "Recruitment",
+    objection: "I'm worried about losing recruits after initial sign-up.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Retention Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide follow-ups, mentorship, and support systems [slow, structured tone] …You'll feel confident and supported [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize retention and support.",
+  },
+  {
+    id: "DS-092",
+    category: "Product Sales",
+    objection: "I'm unsure how to respond to clients questioning my expertise.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Authority Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll reinforce credibility through examples and stories [slow, structured tone] …You'll feel authoritative and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize authority and credibility.",
+  },
+  {
+    id: "DS-093",
+    category: "Recruitment",
+    objection: "I'm concerned I won't be able to motivate a struggling team member.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Motivation Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach coaching and encouragement strategies [slow, structured tone] …You'll feel capable and supportive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize motivation and coaching.",
+  },
+  {
+    id: "DS-094",
+    category: "Product Sales",
+    objection: "I'm worried about handling client objections calmly under pressure.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Calm Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll practice stress-management and calm-response techniques [slow, structured tone] …You'll feel composed and persuasive [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize calmness and composure.",
+  },
+  {
+    id: "DS-095",
+    category: "Recruitment",
+    objection: "I'm not sure how to lead by example for my recruits.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Leadership Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll focus on modeling behaviors and best practices [slow, structured tone] …You'll feel authoritative and inspiring [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize leadership and inspiration.",
+  },
+  {
+    id: "DS-096",
+    category: "Product Sales",
+    objection: "I'm worried I'll sound pushy when following up with clients.",
+    mindset: "Ethical, hesitant",
+    nlp_technique: "Rapport + Consultative Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach consultative follow-up strategies [slow, structured tone] …You'll feel authentic and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize consultative and authentic follow-up.",
+  },
+  {
+    id: "DS-097",
+    category: "Recruitment",
+    objection: "I'm unsure how to balance recruitment with my existing commitments.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Balance Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create scheduling strategies and priority plans [slow, structured tone] …You'll feel balanced and effective [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize balance and effectiveness.",
+  },
+  {
+    id: "DS-098",
+    category: "Product Sales",
+    objection: "I'm worried about presenting product value convincingly.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Value Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide examples, stories, and benefits to emphasize value [slow, structured tone] …You'll feel persuasive and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize value and persuasion.",
+  },
+  {
+    id: "DS-099",
+    category: "Recruitment",
+    objection: "I'm concerned about dealing with a team member who is resistant to coaching.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Rapport + Influence Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach subtle influence techniques and empathy approaches [slow, structured tone] …You'll feel effective and respectful [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize influence and empathy.",
+  },
+  {
+    id: "DS-100",
+    category: "Product Sales",
+    objection: "I'm not confident in handling multiple objections across different clients at once.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Rapport + Multi-Task Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll train multitasking objection handling methods [slow, structured tone] …You'll feel organized and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, slow pace, emphasize multitasking and confidence.",
+  },
+]
+
+interface DirectMarketingObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function DirectMarketingObjectionHandling({ userData }: DirectMarketingObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedObjection, setSelectedObjection] = useState<any>(null)
+
+  const filteredObjections = objectionData.filter(
+    (obj) =>
+      obj.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.nlp_technique.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Direct Marketing / MLM Objection Handling</h1>
+          <p className="text-sm text-muted-foreground mb-4">
+            Master direct sales and MLM objections with proven response frameworks and roleplay scenarios
+          </p>
+          <Input
+            placeholder="Search objections, categories, or NLP techniques..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-md"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto">
+          {selectedObjection ? (
+            <div className="space-y-4">
+              <Button variant="outline" onClick={() => setSelectedObjection(null)}>
+                ← Back to List
+              </Button>
+              <Card className="p-6">
+                <div className="space-y-4">
+                  <div>
+                    <Badge className="mb-2">{selectedObjection.category}</Badge>
+                    <h2 className="text-2xl font-bold">{selectedObjection.objection}</h2>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Prospect Mindset:</h3>
+                    <p className="text-muted-foreground">{selectedObjection.mindset}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Technique:</h3>
+                    <Badge variant="secondary">{selectedObjection.nlp_technique}</Badge>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Response:</h3>
+                    <p className="text-foreground leading-relaxed">{selectedObjection.nlp_response}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Roleplay Prompt:</h3>
+                    <p className="text-muted-foreground italic">{selectedObjection.roleplay_prompt}</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredObjections.map((objection) => (
+                <Card
+                  key={objection.id}
+                  className="p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedObjection(objection)}
+                >
+                  <Badge className="mb-2">{objection.category}</Badge>
+                  <h3 className="font-semibold mb-2">{objection.objection}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">{objection.mindset}</p>
+                  <Badge variant="secondary" className="text-xs">
+                    {objection.nlp_technique}
+                  </Badge>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
