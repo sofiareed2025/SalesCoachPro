@@ -1,0 +1,1106 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+
+const objectionData = [
+  {
+    id: "FIN-001",
+    category: "Financial Services",
+    objection: "I already have a financial advisor.",
+    mindset: "Loyal, cautious",
+    nlp_technique: "Rapport building + Reframing",
+    nlp_response:
+      "I completely understand… [pause] Many of my best clients already had an advisor before we met. They found that a second perspective helped them see opportunities they were missing.",
+    roleplay_prompt: "Warm, conversational tone. Match pace, build rapport before offering reframe.",
+  },
+  {
+    id: "FIN-002",
+    category: "Financial Services",
+    objection: "I don't have enough money to invest right now.",
+    mindset: "Defensive, scarcity mindset",
+    nlp_technique: "Future pacing + Chunking down",
+    nlp_response:
+      "I hear you… [pause] Even starting small can build long-term results. The key is beginning the habit, not the size of the investment.",
+    roleplay_prompt: "Empathetic tone, slow pace to lower resistance and future pace benefits.",
+  },
+  {
+    id: "FIN-003",
+    category: "Financial Services",
+    objection: "I'm not interested in taking any risks.",
+    mindset: "Fearful, security-focused",
+    nlp_technique: "Reframing + Values alignment",
+    nlp_response:
+      "That makes perfect sense… [pause] It's not about risk; it's about finding the right balance between safety and growth so your money supports your goals.",
+    roleplay_prompt: "Reassuring, calm voice. Use downward inflection to create security.",
+  },
+  {
+    id: "FIN-004",
+    category: "Financial Services",
+    objection: "I need to think about it.",
+    mindset: "Indecisive, cautious",
+    nlp_technique: "Pattern interrupt + Future pacing",
+    nlp_response:
+      "Of course… [pause] When you say 'think about it,' what's the most important thing you want clarity on before moving forward?",
+    roleplay_prompt: "Curious, calm tone. Slow pacing to invite reflection.",
+  },
+  {
+    id: "FIN-005",
+    category: "Financial Services",
+    objection: "I've had bad experiences with advisors before.",
+    mindset: "Distrustful, defensive",
+    nlp_technique: "Empathy + Reframing past experience",
+    nlp_response:
+      "I completely understand that hesitation… [pause] It sounds like you value honesty and communication—qualities I focus on building from the start.",
+    roleplay_prompt: "Empathetic tone, use pauses for validation before reframing trust.",
+  },
+  {
+    id: "FIN-006",
+    category: "Financial Services",
+    objection: "I can manage my finances myself.",
+    mindset: "Independent, confident",
+    nlp_technique: "Agreement + Value anchoring",
+    nlp_response:
+      "That's great—you clearly take your finances seriously. What I offer complements that by helping you maximize results and avoid costly blind spots.",
+    roleplay_prompt: "Respectful, confident tone. Mirror their independence, then pivot to value.",
+  },
+  {
+    id: "FIN-007",
+    category: "Financial Services",
+    objection: "I don't trust financial institutions.",
+    mindset: "Skeptical, defensive",
+    nlp_technique: "Validation + Transparency framing",
+    nlp_response:
+      "You're absolutely right to be cautious. That's why I focus on education and full transparency, so you always know where your money is and how it's working for you.",
+    roleplay_prompt: "Low, steady tone to establish authority and calm skepticism.",
+  },
+  {
+    id: "FIN-008",
+    category: "Financial Services",
+    objection: "The market is too unpredictable right now.",
+    mindset: "Fearful, uncertain",
+    nlp_technique: "Reframing + Future pacing",
+    nlp_response:
+      "True—the market always fluctuates. What matters is how your plan adapts so you can grow steadily through any season.",
+    roleplay_prompt: "Calm, grounded tone. Use rhythm to convey control and confidence.",
+  },
+  {
+    id: "FIN-009",
+    category: "Financial Services",
+    objection: "I'm not ready to make a decision today.",
+    mindset: "Hesitant, overwhelmed",
+    nlp_technique: "Pattern interrupt + Empowerment framing",
+    nlp_response:
+      "That's fair. What would you need to feel ready to decide—more information, or more confidence in your next step?",
+    roleplay_prompt: "Gentle, guiding tone. Ask open questions slowly and sincerely.",
+  },
+  {
+    id: "FIN-010",
+    category: "Financial Services",
+    objection: "Your fees are too high.",
+    mindset: "Cost-conscious, analytical",
+    nlp_technique: "Reframing + Value stacking",
+    nlp_response:
+      "I understand… [pause] The real question isn't what it costs—it's what it's costing you *not* to have a strategy like this in place.",
+    roleplay_prompt: "Confident tone, slight upward inflection to challenge perspective.",
+  },
+  {
+    id: "FIN-011",
+    category: "Financial Services",
+    objection: "I'm afraid of losing money.",
+    mindset: "Fearful, cautious",
+    nlp_technique: "Validation + Safety reframing",
+    nlp_response:
+      "That's a healthy fear. Our goal is to protect and grow your wealth—not gamble with it. Let's look at how we limit risk from the start.",
+    roleplay_prompt: "Soft, steady tone to lower anxiety and reinforce trust.",
+  },
+  {
+    id: "FIN-012",
+    category: "Financial Services",
+    objection: "I'm too busy right now.",
+    mindset: "Overwhelmed, avoidant",
+    nlp_technique: "Time reframing + Future pacing",
+    nlp_response:
+      "I get it—time is valuable. That's exactly why we simplify the process, so your finances work for you even when you're busy.",
+    roleplay_prompt: "Upbeat, efficient tone. Match their energy, then offer relief.",
+  },
+  {
+    id: "FIN-013",
+    category: "Financial Services",
+    objection: "I need to talk to my spouse first.",
+    mindset: "Collaborative, deferential",
+    nlp_technique: "Agreement + Inclusion reframing",
+    nlp_response:
+      "Absolutely, it's important to make this decision together. Would it help if we scheduled a short session with both of you to review the options?",
+    roleplay_prompt: "Warm, inclusive tone. Speak slowly, emphasize partnership.",
+  },
+  {
+    id: "FIN-014",
+    category: "Financial Services",
+    objection: "I don't understand how it works.",
+    mindset: "Confused, cautious",
+    nlp_technique: "Education + Simplification",
+    nlp_response:
+      "That's perfectly fine—it's my job to make it simple. Let's break it down into clear steps so you feel completely comfortable.",
+    roleplay_prompt: "Calm, reassuring tone. Pause between key explanations.",
+  },
+  {
+    id: "FIN-015",
+    category: "Financial Services",
+    objection: "I've lost money investing before.",
+    mindset: "Fearful, distrustful",
+    nlp_technique: "Empathy + Future pacing",
+    nlp_response:
+      "I hear that. You've learned what *not* to do, which gives us a strong foundation to create a plan that protects you moving forward.",
+    roleplay_prompt: "Empathetic, measured tone. Reframe loss as experience.",
+  },
+  {
+    id: "FIN-016",
+    category: "Financial Services",
+    objection: "I prefer to keep my money in the bank.",
+    mindset: "Security-focused, cautious",
+    nlp_technique: "Reframing + Education",
+    nlp_response:
+      "That makes sense—banks feel safe. The challenge is that inflation quietly eats away at that safety. Let's look at how to protect your real value.",
+    roleplay_prompt: "Calm tone, use slight downward inflection to convey authority.",
+  },
+  {
+    id: "FIN-017",
+    category: "Financial Services",
+    objection: "I don't need financial advice—I'm doing fine.",
+    mindset: "Confident, self-assured",
+    nlp_technique: "Agreement + Expansion reframing",
+    nlp_response:
+      "That's great—you're clearly responsible with your finances. My role is to help people who are doing well find ways to do even better.",
+    roleplay_prompt: "Respectful, upbeat tone. Mirror confidence, then expand possibility.",
+  },
+  {
+    id: "FIN-018",
+    category: "Financial Services",
+    objection: "I don't want to be locked into something long-term.",
+    mindset: "Freedom-oriented, cautious",
+    nlp_technique: "Control reframing + Future pacing",
+    nlp_response:
+      "Absolutely—you should always feel in control. Our approach is flexible, so you can adjust as your goals or life change.",
+    roleplay_prompt: "Light, reassuring tone. Use phrases that emphasize freedom and control.",
+  },
+  {
+    id: "FIN-019",
+    category: "Financial Services",
+    objection: "This sounds too complicated.",
+    mindset: "Overwhelmed, confused",
+    nlp_technique: "Simplification + Anchoring confidence",
+    nlp_response:
+      "It can feel that way at first, but once you see it visually, it becomes very simple. Let me show you the 3 key steps.",
+    roleplay_prompt: "Encouraging tone. Slight smile in voice to reduce tension.",
+  },
+  {
+    id: "FIN-020",
+    category: "Financial Services",
+    objection: "I don't see how this helps me right now.",
+    mindset: "Short-term thinker",
+    nlp_technique: "Future pacing + Pain-to-solution framing",
+    nlp_response:
+      "I get it—you want immediate impact. Let's look at how this creates both short-term savings *and* long-term security.",
+    roleplay_prompt: "Upbeat tone, steady pacing. Balance urgency and long-term focus.",
+  },
+  {
+    id: "FIN-021",
+    category: "Financial Services",
+    objection: "I'm already maxed out with expenses.",
+    mindset: "Scarcity, stressed",
+    nlp_technique: "Empathy + Micro-commitment reframing",
+    nlp_response:
+      "Totally understandable. What if we explored a plan that actually reduces expenses and builds savings automatically?",
+    roleplay_prompt: "Compassionate tone, slow rhythm to lower stress.",
+  },
+  {
+    id: "FIN-022",
+    category: "Financial Services",
+    objection: "I don't want to talk about money.",
+    mindset: "Avoidant, uncomfortable",
+    nlp_technique: "Rapport + Emotional reframing",
+    nlp_response:
+      "I get that—it can feel personal. My job is to make this process comfortable and focused on your goals, not your numbers.",
+    roleplay_prompt: "Soft, empathetic tone. Respect personal space; gentle pacing.",
+  },
+  {
+    id: "FIN-023",
+    category: "Financial Services",
+    objection: "I'm not sure I can trust this process.",
+    mindset: "Skeptical, uncertain",
+    nlp_technique: "Transparency + Proof framing",
+    nlp_response:
+      "That's fair. I can walk you through real client examples and transparent data so you can decide based on facts, not pressure.",
+    roleplay_prompt: "Confident tone. Speak clearly and evenly to signal honesty.",
+  },
+  {
+    id: "FIN-024",
+    category: "Financial Services",
+    objection: "I'm waiting for the economy to improve first.",
+    mindset: "Fearful, cautious",
+    nlp_technique: "Reframing + Future pacing",
+    nlp_response:
+      "That makes sense—but waiting can mean missing the best opportunities. Smart investors position themselves before conditions improve.",
+    roleplay_prompt: "Confident, steady tone. Pause after key statements for impact.",
+  },
+  {
+    id: "FIN-025",
+    category: "Financial Services",
+    objection: "I need to research more options first.",
+    mindset: "Analytical, hesitant",
+    nlp_technique: "Validation + Guidance anchoring",
+    nlp_response:
+      "Good idea—doing your homework is smart. What if I shared a few unbiased tools that make your research faster and easier?",
+    roleplay_prompt: "Supportive, knowledgeable tone. Encourage action with empathy.",
+  },
+  {
+    id: "FIN-026",
+    category: "Financial Services",
+    objection: "I'm too young to start investing.",
+    mindset: "Unaware, short-term thinker",
+    nlp_technique: "Future pacing + Education",
+    nlp_response:
+      "I get it—it can feel early. But starting young means time works in your favor, even with small amounts.",
+    roleplay_prompt: "Upbeat, encouraging tone. Emphasize long-term benefit and opportunity.",
+  },
+  {
+    id: "FIN-027",
+    category: "Financial Services",
+    objection: "I'm too old to start investing now.",
+    mindset: "Defeatist, cautious",
+    nlp_technique: "Reframing + Empowerment",
+    nlp_response:
+      "I understand that feeling, but it's never about age—it's about creating stability and control for where you are now.",
+    roleplay_prompt: "Reassuring tone, slower pace. Emphasize control and peace of mind.",
+  },
+  {
+    id: "FIN-028",
+    category: "Financial Services",
+    objection: "I'd rather pay off my debt first.",
+    mindset: "Practical, cautious",
+    nlp_technique: "Validation + Reframing",
+    nlp_response:
+      "That's smart—eliminating debt is key. Let's see how we can balance debt reduction while still building savings.",
+    roleplay_prompt: "Balanced tone. Validate first, then pivot to possibility.",
+  },
+  {
+    id: "FIN-029",
+    category: "Financial Services",
+    objection: "I don't want to commit to something I don't understand.",
+    mindset: "Skeptical, analytical",
+    nlp_technique: "Transparency + Education",
+    nlp_response:
+      "That's fair. I'll walk you through step by step until everything feels clear and simple before we move forward.",
+    roleplay_prompt: "Calm, patient tone. Focus on clarity and partnership.",
+  },
+  {
+    id: "FIN-030",
+    category: "Financial Services",
+    objection: "I'm not good with numbers.",
+    mindset: "Insecure, overwhelmed",
+    nlp_technique: "Reassurance + Simplification",
+    nlp_response:
+      "You don't have to be—that's my role. I'll translate the numbers into clear goals that make sense to you.",
+    roleplay_prompt: "Warm, simplifying tone. Light humor helps ease tension.",
+  },
+  {
+    id: "FIN-031",
+    category: "Financial Services",
+    objection: "I've heard these plans don't really work.",
+    mindset: "Skeptical, doubtful",
+    nlp_technique: "Evidence + Reframing",
+    nlp_response:
+      "I hear you. The key difference is tailoring a plan around your actual needs—not a one-size-fits-all model.",
+    roleplay_prompt: "Steady, confident tone. Emphasize customization.",
+  },
+  {
+    id: "FIN-032",
+    category: "Financial Services",
+    objection: "I don't want anyone else controlling my money.",
+    mindset: "Protective, distrustful",
+    nlp_technique: "Control reframing + Empowerment",
+    nlp_response:
+      "Absolutely—you stay in full control. I'm just your guide, helping your money work more efficiently for *you*.",
+    roleplay_prompt: "Reassuring tone, firm pacing. Use 'you' language to emphasize control.",
+  },
+  {
+    id: "FIN-033",
+    category: "Financial Services",
+    objection: "I'm waiting for the right time to invest.",
+    mindset: "Cautious, analytical",
+    nlp_technique: "Reframing + Future pacing",
+    nlp_response:
+      "That's understandable. The best time isn't about the market—it's about when your plan is ready to take advantage of it.",
+    roleplay_prompt: "Confident, grounded tone. Reframe from timing to readiness.",
+  },
+  {
+    id: "FIN-034",
+    category: "Financial Services",
+    objection: "I'll do more research and get back to you.",
+    mindset: "Avoidant, analytical",
+    nlp_technique: "Pattern interrupt + Partnership framing",
+    nlp_response:
+      "Good idea. What specifically would you like to learn more about? I can share resources to make that process easier.",
+    roleplay_prompt: "Curious tone, forward-leaning pacing. Encourage dialogue.",
+  },
+  {
+    id: "FIN-035",
+    category: "Financial Services",
+    objection: "This feels too salesy.",
+    mindset: "Defensive, resistant",
+    nlp_technique: "Rapport rebuilding + Reframing",
+    nlp_response:
+      "I appreciate your honesty. My goal isn't to sell—it's to serve and help you make confident decisions about your money.",
+    roleplay_prompt: "Soft tone, lower volume slightly to signal authenticity.",
+  },
+  {
+    id: "FIN-036",
+    category: "Financial Services",
+    objection: "I'm afraid of hidden fees.",
+    mindset: "Skeptical, cost-conscious",
+    nlp_technique: "Transparency + Trust building",
+    nlp_response:
+      "That's valid. Everything is fully disclosed in writing so you always know exactly what you're paying for.",
+    roleplay_prompt: "Confident, transparent tone. Avoid over-talking.",
+  },
+  {
+    id: "FIN-037",
+    category: "Financial Services",
+    objection: "I don't want to be pressured into making a decision.",
+    mindset: "Defensive, cautious",
+    nlp_technique: "Permission-based + Reassurance",
+    nlp_response:
+      "Absolutely. You'll never be pressured here. I'm here to provide clarity so you can decide when you're ready.",
+    roleplay_prompt: "Relaxed, patient tone. Emphasize autonomy.",
+  },
+  {
+    id: "FIN-038",
+    category: "Financial Services",
+    objection: "I've tried budgeting before—it doesn't work for me.",
+    mindset: "Defeatist, frustrated",
+    nlp_technique: "Reframing + Empowerment",
+    nlp_response:
+      "I get that. Most budgets fail because they focus on restriction, not strategy. Let's create one that gives you flexibility.",
+    roleplay_prompt: "Empathetic, light tone. Use positive language to shift mindset.",
+  },
+  {
+    id: "FIN-039",
+    category: "Financial Services",
+    objection: "My friend lost money with a financial planner.",
+    mindset: "Distrustful, fearful",
+    nlp_technique: "Empathy + Social proof",
+    nlp_response:
+      "That's unfortunate, and I can understand your hesitation. Every planner is different—let me show you how we protect clients from that outcome.",
+    roleplay_prompt: "Compassionate tone, then confident pivot. Avoid defensive energy.",
+  },
+  {
+    id: "FIN-040",
+    category: "Financial Services",
+    objection: "I'm not sure your company is legitimate.",
+    mindset: "Skeptical, guarded",
+    nlp_technique: "Proof + Transparency",
+    nlp_response:
+      "That's fair—trust matters. Here's our licensing and accreditation info so you can verify everything yourself.",
+    roleplay_prompt: "Straightforward, confident tone. No overselling—let facts speak.",
+  },
+  {
+    id: "FIN-041",
+    category: "Financial Services",
+    objection: "I'd rather invest in real estate than financial products.",
+    mindset: "Confident, selective",
+    nlp_technique: "Agreement + Expansion reframing",
+    nlp_response:
+      "Real estate can be a great strategy. We often help clients balance property investments with financial tools that support them.",
+    roleplay_prompt: "Respectful tone, mirror enthusiasm, then expand perspective.",
+  },
+  {
+    id: "FIN-042",
+    category: "Financial Services",
+    objection: "I'll just wait until I make more money first.",
+    mindset: "Scarcity, hesitant",
+    nlp_technique: "Reframing + Future pacing",
+    nlp_response:
+      "I totally get that. But planning before you earn more ensures that when it comes, you're ready to make it work for you.",
+    roleplay_prompt: "Encouraging tone, forward pacing. Focus on preparation and readiness.",
+  },
+  {
+    id: "FS-043",
+    category: "Financial Services",
+    objection: "I'm concerned about the complexity of investment options.",
+    mindset: "Unsure, overwhelmed",
+    nlp_technique: "Simplification + Rapport Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll break options down into simple, clear steps [slow, structured tone] …You'll feel confident making informed decisions [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize clarity and confidence.",
+  },
+  {
+    id: "FS-044",
+    category: "Financial Services",
+    objection: "I'm worried about market volatility affecting my returns.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Reassurance + Future Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll focus on long-term strategy and risk management [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm tone, slow pace, emphasize security and strategy.",
+  },
+  {
+    id: "FS-045",
+    category: "Financial Services",
+    objection: "I don't understand how fees and commissions work.",
+    mindset: "Confused, hesitant",
+    nlp_technique: "Education + Transparency Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll explain fees and commissions in plain language [slow, structured tone] …You'll feel empowered and clear [assured tone].",
+    roleplay_prompt: "Slow, clear tone, emphasize transparency and understanding.",
+  },
+  {
+    id: "FS-046",
+    category: "Financial Services",
+    objection: "I'm unsure about trusting financial advisors.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Trust Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll review credentials and client success stories [slow, structured tone] …You'll feel confident and trusting [assured tone].",
+    roleplay_prompt: "Calm, steady tone, emphasize credibility and trust.",
+  },
+  {
+    id: "FS-047",
+    category: "Financial Services",
+    objection: "I'm concerned I'll make the wrong investment choices.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Guided Choice + Reassurance Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide step-by-step guidance and backup options [slow, structured tone] …You'll feel confident and supported [assured tone].",
+    roleplay_prompt: "Calm tone, slow pace, emphasize guidance and confidence.",
+  },
+  {
+    id: "FS-048",
+    category: "Financial Services",
+    objection: "I'm not sure which savings plan is best for me.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Clarification + Solution Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll match your goals to the best plan options [slow, structured tone] …You'll feel informed and decisive [assured tone].",
+    roleplay_prompt: "Slow, structured tone, emphasize clarity and decisiveness.",
+  },
+  {
+    id: "FS-049",
+    category: "Financial Services",
+    objection: "I'm worried about hidden risks in investment products.",
+    mindset: "Cautious, skeptical",
+    nlp_technique: "Transparency + Rapport Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll uncover all risks and explain mitigation strategies [slow, structured tone] …You'll feel secure and knowledgeable [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize transparency and security.",
+  },
+  {
+    id: "FS-050",
+    category: "Financial Services",
+    objection: "I don't have enough time to manage investments actively.",
+    mindset: "Busy, overwhelmed",
+    nlp_technique: "Time Management + Reassurance Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide simple automated strategies and periodic reviews [slow, structured tone] …You'll feel efficient and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize simplicity and efficiency.",
+  },
+  {
+    id: "FS-051",
+    category: "Financial Services",
+    objection: "I'm worried I won't meet my retirement goals.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Future Pacing + Reassurance Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create a step-by-step retirement plan tailored to your needs [slow, structured tone] …You'll feel confident and prepared [assured tone].",
+    roleplay_prompt: "Calm tone, slow pace, emphasize future security and preparedness.",
+  },
+  {
+    id: "FS-052",
+    category: "Financial Services",
+    objection: "I'm concerned about inflation affecting my investments.",
+    mindset: "Cautious, worried",
+    nlp_technique: "Education + Risk Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll show strategies to hedge against inflation and protect your portfolio [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, clear tone, emphasize strategy and protection.",
+  },
+  {
+    id: "FS-053",
+    category: "Financial Services",
+    objection: "I'm not sure I can trust online financial tools.",
+    mindset: "Skeptical, hesitant",
+    nlp_technique: "Rapport + Trust Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll explain security measures and demonstrate reliable tools [slow, structured tone] …You'll feel safe and confident [assured tone].",
+    roleplay_prompt: "Calm, reassuring tone, emphasize security and reliability.",
+  },
+  {
+    id: "FS-054",
+    category: "Financial Services",
+    objection: "I'm worried about tax implications of my investments.",
+    mindset: "Cautious, uncertain",
+    nlp_technique: "Education + Clarity Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll review tax strategies to optimize returns and minimize liability [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Slow, clear tone, emphasize clarity and optimization.",
+  },
+  {
+    id: "FS-055",
+    category: "Financial Services",
+    objection: "I'm concerned about market downturns affecting my portfolio.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Reassurance + Risk Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll develop diversified strategies to reduce risk [slow, structured tone] …You'll feel secure and proactive [assured tone].",
+    roleplay_prompt: "Calm tone, slow pace, emphasize security and risk management.",
+  },
+  {
+    id: "FS-056",
+    category: "Financial Services",
+    objection: "I'm not confident in my ability to evaluate financial products.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach evaluation frameworks and decision-making tools [slow, structured tone] …You'll feel capable and informed [assured tone].",
+    roleplay_prompt: "Slow, structured tone, emphasize confidence and competence.",
+  },
+  {
+    id: "FS-057",
+    category: "Financial Services",
+    objection: "I'm worried about hidden fees in investment products.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Trust Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide full fee breakdowns and explanations [slow, structured tone] …You'll feel clear and secure [assured tone].",
+    roleplay_prompt: "Calm, clear tone, emphasize transparency and trust.",
+  },
+  {
+    id: "FS-058",
+    category: "Financial Services",
+    objection: "I'm unsure how to balance short-term and long-term goals.",
+    mindset: "Conflicted, hesitant",
+    nlp_technique: "Clarification + Strategy Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll map out a balanced plan addressing both short- and long-term needs [slow, structured tone] …You'll feel organized and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize planning and confidence.",
+  },
+  {
+    id: "FS-059",
+    category: "Financial Services",
+    objection: "I'm worried about relying on a financial advisor for all decisions.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Empowerment Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach you how to review and understand decisions independently [slow, structured tone] …You'll feel empowered and informed [assured tone].",
+    roleplay_prompt: "Calm tone, slow pace, emphasize empowerment and understanding.",
+  },
+  {
+    id: "FS-060",
+    category: "Financial Services",
+    objection: "I'm unsure how to plan for unexpected financial emergencies.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Future Pacing + Security Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create emergency funds and contingency strategies [slow, structured tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize security and preparedness.",
+  },
+  {
+    id: "FS-061",
+    category: "Financial Services",
+    objection: "I'm concerned about the credibility of financial news sources.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Critical Thinking Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach methods to verify sources and make informed choices [slow, structured tone] …You'll feel confident and discerning [assured tone].",
+    roleplay_prompt: "Calm tone, structured pace, emphasize critical thinking and confidence.",
+  },
+  {
+    id: "FS-062",
+    category: "Financial Services",
+    objection: "I'm worried about long-term inflation eroding my savings.",
+    mindset: "Cautious, anxious",
+    nlp_technique: "Education + Future Pacing Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll design inflation-hedged strategies for your savings [slow, structured tone] …You'll feel protected and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize strategy and security.",
+  },
+  {
+    id: "FS-063",
+    category: "Financial Services",
+    objection: "I'm not sure how to evaluate risk vs. reward effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll teach frameworks to assess risk and potential reward [slow, structured tone] …You'll feel capable and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize competence and clarity.",
+  },
+  {
+    id: "FS-064",
+    category: "Financial Services",
+    objection: "I'm worried about committing too much money at once.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Incremental Commitment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll start with small, manageable steps and scale gradually [slow, structured tone] …You'll feel comfortable and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize gradual approach and confidence.",
+  },
+  {
+    id: "FS-065",
+    category: "Financial Services",
+    objection: "I'm unsure how to diversify my portfolio effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll design a diversified strategy tailored to your goals [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize diversification and confidence.",
+  },
+  {
+    id: "FS-066",
+    category: "Financial Services",
+    objection: "I'm concerned about fees eating into my returns.",
+    mindset: "Cautious, skeptical",
+    nlp_technique: "Transparency + Reassurance Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll break down fees clearly and show net benefits [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Slow, clear tone, emphasize transparency and benefits.",
+  },
+  {
+    id: "FS-067",
+    category: "Financial Services",
+    objection: "I'm not sure how to track my investments properly.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Clarity Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide tools and dashboards for easy tracking [slow, structured tone] …You'll feel organized and in control [assured tone].",
+    roleplay_prompt: "Slow, structured tone, emphasize organization and control.",
+  },
+  {
+    id: "FS-068",
+    category: "Financial Services",
+    objection: "I'm concerned about relying too heavily on market trends.",
+    mindset: "Cautious, skeptical",
+    nlp_technique: "Education + Strategy Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll focus on fundamentals and long-term strategy [slow, structured tone] …You'll feel informed and confident [assured tone].",
+    roleplay_prompt: "Calm, clear tone, emphasize fundamentals and confidence.",
+  },
+  {
+    id: "FS-069",
+    category: "Financial Services",
+    objection: "I'm unsure how to set realistic financial goals.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Clarification + Future Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll help define achievable goals and milestones [slow, structured tone] …You'll feel focused and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize clarity and goal-setting.",
+  },
+  {
+    id: "FS-070",
+    category: "Financial Services",
+    objection: "I'm concerned about liquidity in my investments.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Education + Reassurance Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll review liquidity options and flexible strategies [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize flexibility and security.",
+  },
+  {
+    id: "FS-071",
+    category: "Financial Services",
+    objection: "I'm unsure how to balance risk with potential returns.",
+    mindset: "Unsure, cautious",
+    nlp_technique: "Education + Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll assess risk tolerance and adjust strategy accordingly [slow, structured tone] …You'll feel confident and balanced [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize strategy and balance.",
+  },
+  {
+    id: "FS-072",
+    category: "Financial Services",
+    objection: "I'm worried about my investments underperforming.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Reassurance + Future Pacing Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide regular performance updates and strategies for improvement [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize reassurance and monitoring.",
+  },
+  {
+    id: "FS-073",
+    category: "Financial Services",
+    objection: "I'm concerned about making a commitment too early.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Incremental Commitment Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We can start with small steps and review progress regularly [slow, structured tone] …You'll feel comfortable and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize gradual commitment and reassurance.",
+  },
+  {
+    id: "FS-074",
+    category: "Financial Services",
+    objection: "I'm unsure about the credibility of investment recommendations.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Trust Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide verified data sources and transparent reasoning [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, clear tone, emphasize trust and credibility.",
+  },
+  {
+    id: "FS-075",
+    category: "Financial Services",
+    objection: "I'm worried about making decisions without full knowledge.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide thorough explanations and decision-making frameworks [slow, structured tone] …You'll feel empowered and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize education and empowerment.",
+  },
+  {
+    id: "FS-076",
+    category: "Financial Services",
+    objection: "I'm concerned about making impulsive investment decisions.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Pause + Future Pacing Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll set up a structured review process to ensure thoughtful decisions [slow, structured tone] …You'll feel confident and in control [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize structure and control.",
+  },
+  {
+    id: "FS-077",
+    category: "Financial Services",
+    objection: "I'm unsure how to plan for education expenses for my children.",
+    mindset: "Concerned, cautious",
+    nlp_technique: "Education + Future Pacing Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll map out savings strategies and potential scholarships [slow, structured tone] …You'll feel prepared and secure [assured tone].",
+    roleplay_prompt: "Slow, reassuring tone, emphasize preparedness and planning.",
+  },
+  {
+    id: "FS-078",
+    category: "Financial Services",
+    objection: "I'm worried about committing to a long-term investment.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Incremental Commitment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We can start with a flexible plan and scale over time [slow, structured tone] …You'll feel comfortable and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize flexibility and reassurance.",
+  },
+  {
+    id: "FS-079",
+    category: "Financial Services",
+    objection: "I'm unsure how to handle multiple financial priorities at once.",
+    mindset: "Overwhelmed, hesitant",
+    nlp_technique: "Clarification + Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create a structured plan to tackle priorities step by step [slow, structured tone] …You'll feel organized and empowered [assured tone].",
+    roleplay_prompt: "Slow, structured tone, emphasize clarity and organization.",
+  },
+  {
+    id: "FS-080",
+    category: "Financial Services",
+    objection: "I'm concerned about potential losses in volatile markets.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Reassurance + Risk Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll diversify your portfolio and set risk limits [slow, structured tone] …You'll feel secure and in control [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize security and risk management.",
+  },
+  {
+    id: "FS-081",
+    category: "Financial Services",
+    objection: "I'm unsure how to adjust my plan if circumstances change.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Future Pacing + Flexibility Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll design a plan that can adapt to life changes [slow, structured tone] …You'll feel confident and prepared [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize flexibility and confidence.",
+  },
+  {
+    id: "FS-082",
+    category: "Financial Services",
+    objection: "I'm worried about losing control over my finances.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Rapport + Empowerment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide tools and guidance so you maintain oversight [slow, structured tone] …You'll feel empowered and secure [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize empowerment and control.",
+  },
+  {
+    id: "FS-083",
+    category: "Financial Services",
+    objection: "I'm unsure how to compare different investment options effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide comparison frameworks to evaluate options clearly [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Slow, structured tone, emphasize clarity and confidence.",
+  },
+  {
+    id: "FS-084",
+    category: "Financial Services",
+    objection: "I'm concerned about relying on others for financial advice.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Empowerment Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you to understand and verify advice independently [slow, structured tone] …You'll feel empowered and confident [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize empowerment and verification.",
+  },
+  {
+    id: "FS-085",
+    category: "Financial Services",
+    objection: "I'm worried about unexpected economic downturns affecting my plan.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Reassurance + Future Pacing Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create contingency strategies to protect your investments [slow, structured tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize security and preparation.",
+  },
+  {
+    id: "FS-086",
+    category: "Financial Services",
+    objection: "I'm unsure about the credibility of financial forecasts.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Rapport + Critical Thinking Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide verified data sources and explain assumptions clearly [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize credibility and clarity.",
+  },
+  {
+    id: "FS-087",
+    category: "Financial Services",
+    objection: "I'm concerned about overcommitting financially.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Incremental Commitment Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll start small and scale gradually [slow, structured tone] …You'll feel comfortable and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize gradual commitment and reassurance.",
+  },
+  {
+    id: "FS-088",
+    category: "Financial Services",
+    objection: "I'm unsure how to plan for both short-term and long-term needs.",
+    mindset: "Conflicted, hesitant",
+    nlp_technique: "Clarification + Strategy Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll create a balanced plan addressing both [slow, structured tone] …You'll feel organized and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize balance and clarity.",
+  },
+  {
+    id: "FS-089",
+    category: "Financial Services",
+    objection: "I'm worried about missing opportunities while being cautious.",
+    mindset: "Cautious, anxious",
+    nlp_technique: "Reframing + Opportunity Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll highlight calculated opportunities aligned with your comfort level [slow, structured tone] …You'll feel confident and proactive [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize opportunities and confidence.",
+  },
+  {
+    id: "FS-090",
+    category: "Financial Services",
+    objection: "I'm unsure how to track financial progress effectively.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Clarity Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll set up simple, clear tracking tools [slow, structured tone] …You'll feel in control and informed [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize clarity and control.",
+  },
+  {
+    id: "FS-091",
+    category: "Financial Services",
+    objection: "I'm worried about balancing debt repayment with investments.",
+    mindset: "Concerned, cautious",
+    nlp_technique: "Education + Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create a plan to manage debt while investing wisely [slow, structured tone] …You'll feel balanced and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize balance and strategy.",
+  },
+  {
+    id: "FS-092",
+    category: "Financial Services",
+    objection: "I'm unsure how to evaluate the performance of my investments.",
+    mindset: "Unsure, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll provide clear metrics and review methods to track performance [slow, structured tone] …You'll feel confident and informed [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize clarity and confidence.",
+  },
+  {
+    id: "FS-093",
+    category: "Financial Services",
+    objection: "I'm concerned about paying hidden fees or charges.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Trust Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide a clear breakdown of all costs [slow, structured tone] …You'll feel secure and informed [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize transparency and trust.",
+  },
+  {
+    id: "FS-094",
+    category: "Financial Services",
+    objection: "I'm unsure how to adjust my portfolio in changing markets.",
+    mindset: "Cautious, hesitant",
+    nlp_technique: "Future Pacing + Strategy Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll set up a dynamic plan to adapt as markets change [slow, structured tone] …You'll feel prepared and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize adaptability and confidence.",
+  },
+  {
+    id: "FS-095",
+    category: "Financial Services",
+    objection: "I'm worried about balancing risk and reward.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Rapport + Risk Management Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll carefully design a plan to manage risk while pursuing growth [slow, structured tone] …You'll feel secure and confident [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize risk management and security.",
+  },
+  {
+    id: "FS-096",
+    category: "Financial Services",
+    objection: "I'm unsure how to prioritize short-term needs versus long-term goals.",
+    mindset: "Conflicted, hesitant",
+    nlp_technique: "Clarification + Strategic Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll help you create a plan balancing both priorities [slow, structured tone] …You'll feel organized and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize strategic balance and clarity.",
+  },
+  {
+    id: "FS-097",
+    category: "Financial Services",
+    objection: "I'm concerned about relying too heavily on financial advisors.",
+    mindset: "Skeptical, cautious",
+    nlp_technique: "Empowerment + Education Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll teach you to independently verify recommendations [slow, structured tone] …You'll feel confident and empowered [assured tone].",
+    roleplay_prompt: "Calm, structured tone, emphasize empowerment and verification.",
+  },
+  {
+    id: "FS-098",
+    category: "Financial Services",
+    objection: "I'm unsure how to protect my finances from unexpected life events.",
+    mindset: "Anxious, cautious",
+    nlp_technique: "Reassurance + Contingency Planning Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll create safeguards and emergency strategies [slow, structured tone] …You'll feel secure and prepared [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize security and preparedness.",
+  },
+  {
+    id: "FS-099",
+    category: "Financial Services",
+    objection: "I'm concerned about making mistakes that could be costly.",
+    mindset: "Anxious, hesitant",
+    nlp_technique: "Education + Confidence Anchoring",
+    nlp_response:
+      "I hear you… [pause, calm tone] …We'll provide clear guidance and step-by-step strategies [slow, structured tone] …You'll feel confident and supported [assured tone].",
+    roleplay_prompt: "Calm, slow tone, emphasize clarity and support.",
+  },
+  {
+    id: "FS-100",
+    category: "Financial Services",
+    objection: "I'm unsure how to balance financial growth with security.",
+    mindset: "Conflicted, cautious",
+    nlp_technique: "Reassurance + Strategic Anchoring",
+    nlp_response:
+      "I understand… [pause, calm tone] …We'll design a balanced plan to grow safely [slow, structured tone] …You'll feel secure and confident [assured tone].",
+    roleplay_prompt: "Slow, calm tone, emphasize balance and security.",
+  },
+]
+
+interface FinancialServicesObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function FinancialServicesObjectionHandling({ userData }: FinancialServicesObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedObjection, setSelectedObjection] = useState<any>(null)
+
+  const filteredObjections = objectionData.filter(
+    (obj) =>
+      obj.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      obj.nlp_technique.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Financial Services Objection Handling</h1>
+          <p className="text-sm text-muted-foreground mb-4">
+            Master financial services sales objections with proven response frameworks and roleplay scenarios
+          </p>
+          <Input
+            placeholder="Search objections, categories, or NLP techniques..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="max-w-md"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto">
+          {selectedObjection ? (
+            <div className="space-y-4">
+              <Button variant="outline" onClick={() => setSelectedObjection(null)}>
+                ← Back to List
+              </Button>
+              <Card className="p-6">
+                <div className="space-y-4">
+                  <div>
+                    <Badge className="mb-2">{selectedObjection.category}</Badge>
+                    <h2 className="text-2xl font-bold">{selectedObjection.objection}</h2>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Prospect Mindset:</h3>
+                    <p className="text-muted-foreground">{selectedObjection.mindset}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Technique:</h3>
+                    <Badge variant="secondary">{selectedObjection.nlp_technique}</Badge>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">NLP Response:</h3>
+                    <p className="text-foreground leading-relaxed">{selectedObjection.nlp_response}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold mb-1">Roleplay Prompt:</h3>
+                    <p className="text-muted-foreground italic">{selectedObjection.roleplay_prompt}</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {filteredObjections.map((objection) => (
+                <Card
+                  key={objection.id}
+                  className="p-4 cursor-pointer hover:shadow-lg transition-shadow"
+                  onClick={() => setSelectedObjection(objection)}
+                >
+                  <Badge className="mb-2">{objection.category}</Badge>
+                  <h3 className="font-semibold mb-2">{objection.objection}</h3>
+                  <p className="text-sm text-muted-foreground mb-2">{objection.mindset}</p>
+                  <Badge variant="secondary" className="text-xs">
+                    {objection.nlp_technique}
+                  </Badge>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
