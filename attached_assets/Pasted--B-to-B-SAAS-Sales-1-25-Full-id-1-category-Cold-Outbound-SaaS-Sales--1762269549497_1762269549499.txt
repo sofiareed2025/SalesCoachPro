@@ -1,0 +1,254 @@
+ B to B /SAAS Sales/   
+1-25 Full
+[
+  {
+    "id": 1,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I’m not interested right now.",
+    "mindset": "Busy and cautious, skeptical of new tools.",
+    "nlp_technique": "Pacing and matching",
+    "nlp_response": "I understand timing is tight. Just curious, when would be a better time to explore a solution that could save you 10 hours a week?",
+    "roleplay_prompt": "Calm, patient tone; slightly slower speech; soft emphasis on 'save you 10 hours a week'."
+  },
+  {
+    "id": 2,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We already have a vendor for that.",
+    "mindset": "Loyal to current provider, risk-averse.",
+    "nlp_technique": "Reframing",
+    "nlp_response": "I completely understand. Many clients felt the same way until they discovered ways to improve ROI without disrupting current systems.",
+    "roleplay_prompt": "Confident but empathetic tone; slow cadence on 'without disrupting current systems'."
+  },
+  {
+    "id": 3,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "Send me an email with details.",
+    "mindset": "Avoidant, prefers low-effort responses.",
+    "nlp_technique": "Redirecting attention",
+    "nlp_response": "Absolutely, I’ll send the info. Before I do, can I ask a quick question to make sure I send exactly what’s most relevant to you?",
+    "roleplay_prompt": "Upbeat, friendly tone; brief pause before 'can I ask a quick question'."
+  },
+  {
+    "id": 4,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We don’t have the budget this quarter.",
+    "mindset": "Budget-conscious, procedural.",
+    "nlp_technique": "Future pacing",
+    "nlp_response": "I understand. Many clients start planning now for next quarter to ensure a smooth implementation. Would it make sense to discuss then?",
+    "roleplay_prompt": "Professional, steady pace; emphasize 'smooth implementation'."
+  },
+  {
+    "id": 5,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "We’re too small for this.",
+    "mindset": "Underestimates value, hesitant to invest.",
+    "nlp_technique": "Scaling down",
+    "nlp_response": "Actually, our smallest clients often see the fastest ROI. Would it help if I show you how it fits your current size?",
+    "roleplay_prompt": "Encouraging tone; pause slightly after 'fastest ROI'."
+  },
+  {
+    "id": 6,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "I need to check with my team first.",
+    "mindset": "Collaborative, cautious about decisions.",
+    "nlp_technique": "Agreement frame",
+    "nlp_response": "Absolutely, involving your team makes sense. Would it be helpful if I provide a quick summary deck for them?",
+    "roleplay_prompt": "Affirmative tone; calm, moderate pace."
+  },
+  {
+    "id": 7,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "It sounds complicated.",
+    "mindset": "Fear of complexity, overwhelmed.",
+    "nlp_technique": "Simplifying language",
+    "nlp_response": "I get it—it’s simpler than it sounds. Many of our clients get started in less than 10 minutes.",
+    "roleplay_prompt": "Reassuring, warm tone; slightly slower emphasis on 'less than 10 minutes'."
+  },
+  {
+    "id": 8,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We’re evaluating multiple vendors.",
+    "mindset": "Comparison-driven, careful.",
+    "nlp_technique": "Differentiation",
+    "nlp_response": "That makes sense. What sets us apart is our integration flexibility and white-glove support.",
+    "roleplay_prompt": "Confident, steady tone; emphasize 'integration flexibility' and 'white-glove support'."
+  },
+  {
+    "id": 9,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "We don’t have time to learn a new system.",
+    "mindset": "Time-strapped, wary of disruption.",
+    "nlp_technique": "Future pacing",
+    "nlp_response": "Totally understandable. Our clients usually onboard in a few hours, then save 5–10 hours weekly.",
+    "roleplay_prompt": "Empathetic tone; emphasize 'save 5–10 hours weekly'."
+  },
+  {
+    "id": 10,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "Our leadership prefers to stick with familiar tools.",
+    "mindset": "Risk-averse, authority-driven.",
+    "nlp_technique": "Reframing with credibility",
+    "nlp_response": "I hear you. Many leaders felt the same until they saw measurable productivity gains in just one month.",
+    "roleplay_prompt": "Professional, slightly persuasive tone; pause on 'one month'."
+  },
+  {
+    "id": 11,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "Your solution is too expensive.",
+    "mindset": "Budget-conscious, wary of ROI.",
+    "nlp_technique": "Cost-value reframing",
+    "nlp_response": "I understand. Many clients consider it an investment that pays for itself within a few weeks. Can I show you the ROI calculation?",
+    "roleplay_prompt": "Calm, confident tone; emphasize 'pays for itself'."
+  },
+  {
+    "id": 12,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We don’t have IT resources right now.",
+    "mindset": "Limited internal support, cautious about complexity.",
+    "nlp_technique": "Solution reassurance",
+    "nlp_response": "I get it. Our team handles most of the setup so your IT team isn’t overloaded.",
+    "roleplay_prompt": "Reassuring tone; slower emphasis on 'most of the setup'."
+  },
+  {
+    "id": 13,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I’ve never heard of your company.",
+    "mindset": "Skeptical, cautious of unknown vendors.",
+    "nlp_technique": "Credibility building",
+    "nlp_response": "Completely fair. We’ve helped 500+ similar businesses achieve faster results and have references if you’d like.",
+    "roleplay_prompt": "Friendly, confident tone; slight pause after 'faster results'."
+  },
+  {
+    "id": 14,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We have a long procurement process.",
+    "mindset": "Procedural, slow-moving.",
+    "nlp_technique": "Timeline alignment",
+    "nlp_response": "I understand. We can align our discussion with your procurement schedule so it’s smooth and compliant.",
+    "roleplay_prompt": "Professional, steady tone; emphasize 'smooth and compliant'."
+  },
+  {
+    "id": 15,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "We don’t need this tool.",
+    "mindset": "Underestimates problem, unaware of benefits.",
+    "nlp_technique": "Problem awareness",
+    "nlp_response": "I hear you. May I show you a quick example of how similar businesses solved [pain point] in just a few days?",
+    "roleplay_prompt": "Curious, engaging tone; pause slightly on 'in just a few days'."
+  },
+  {
+    "id": 16,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We’re happy with our current system.",
+    "mindset": "Comfortable, resistant to change.",
+    "nlp_technique": "Subtle comparison",
+    "nlp_response": "That’s great. Some clients saw additional productivity by integrating our tool alongside their existing system. Would you like an example?",
+    "roleplay_prompt": "Respectful tone; slight pause after 'integrating our tool'."
+  },
+  {
+    "id": 17,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I’m too busy to talk now.",
+    "mindset": "Overloaded, stressed, defensive.",
+    "nlp_technique": "Time acknowledgment",
+    "nlp_response": "I totally understand. Can I schedule a 5-minute call at a time that’s better for you?",
+    "roleplay_prompt": "Empathetic, soft tone; slight pause on '5-minute call'."
+  },
+  {
+    "id": 18,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "Our company doesn’t make changes mid-year.",
+    "mindset": "Procedural, rigid timelines.",
+    "nlp_technique": "Future pacing",
+    "nlp_response": "Makes sense. Many clients start planning mid-year to hit productivity goals next quarter. Should we schedule a discussion for that timeframe?",
+    "roleplay_prompt": "Professional tone; moderate pace; emphasize 'next quarter'."
+  },
+  {
+    "id": 19,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I don’t make the decision alone.",
+    "mindset": "Needs team approval, cautious.",
+    "nlp_technique": "Engaging others",
+    "nlp_response": "Understood. Would it help if I provide a one-page overview for your team to review quickly?",
+    "roleplay_prompt": "Helpful, friendly tone; pause slightly on 'one-page overview'."
+  },
+  {
+    "id": 20,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We’re concerned about data security.",
+    "mindset": "Highly risk-averse, compliance-focused.",
+    "nlp_technique": "Credibility + reassurance",
+    "nlp_response": "Completely valid. We’re SOC 2 compliant and follow strict enterprise security standards.",
+    "roleplay_prompt": "Assured, professional tone; emphasize 'SOC 2 compliant'."
+  },
+  {
+    "id": 21,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I’ve had a bad experience with similar tools.",
+    "mindset": "Skeptical, cautious due to past failure.",
+    "nlp_technique": "Empathy + reframing",
+    "nlp_response": "I get it. Many clients initially felt the same, but they were surprised at how quickly our tool delivered results.",
+    "roleplay_prompt": "Empathetic tone; pause on 'quickly delivered results'."
+  },
+  {
+    "id": 22,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We have multiple ongoing projects; it’s not a priority.",
+    "mindset": "Resource-constrained, prioritization focus.",
+    "nlp_technique": "Priority alignment",
+    "nlp_response": "I understand. Many clients found a 15-minute demo clarified how our tool could actually save them resources for other projects.",
+    "roleplay_prompt": "Professional, clear tone; emphasize 'save them resources'."
+  },
+  {
+    "id": 23,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I don’t want another subscription service.",
+    "mindset": "Subscription fatigue, cautious of recurring cost.",
+    "nlp_technique": "Value reframing",
+    "nlp_response": "Makes sense. Our clients often recoup the monthly fee in time saved or extra revenue within the first month.",
+    "roleplay_prompt": "Friendly, confident tone; emphasize 'within the first month'."
+  },
+  {
+    "id": 24,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "Enterprise",
+    "objection": "We need a full ROI analysis before considering any new tools.",
+    "mindset": "Data-driven, meticulous decision-makers.",
+    "nlp_technique": "Evidence-based persuasion",
+    "nlp_response": "Absolutely. I can provide a detailed ROI projection customized for your company in under 10 minutes.",
+    "roleplay_prompt": "Professional tone; slightly slower on 'customized for your company'."
+  },
+  {
+    "id": 25,
+    "category": "Cold Outbound SaaS Sales",
+    "market_level": "SMB",
+    "objection": "I’m happy with how things are running.",
+    "mindset": "Content, change-resistant.",
+    "nlp_technique": "Curiosity framing",
+    "nlp_response": "That’s great to hear. Out of curiosity, would it help to see a small tweak that could improve results even further?",
+    "roleplay_prompt": "Curious, friendly tone; pause slightly on 'small tweak'."
+  }
+]
