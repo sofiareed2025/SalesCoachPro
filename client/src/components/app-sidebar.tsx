@@ -39,7 +39,7 @@ const trainingItems = [
   },
   {
     title: "Interactive Scenarios",
-    url: "/scenarios",
+    url: "/interactive-scenarios",
     icon: MessageSquare,
   },
   {

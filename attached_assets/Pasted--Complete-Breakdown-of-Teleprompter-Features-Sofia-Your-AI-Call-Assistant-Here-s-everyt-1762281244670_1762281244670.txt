@@ -1,0 +1,111 @@
+## Complete Breakdown of Teleprompter Features
+
+**"Sofia - Your AI Call Assistant"** - Here's everything the teleprompter does:
+
+### **1. Display Modes**
+
+- Normal setup page view
+- Floating overlay mode that appears on top of other windows
+- Minimizable overlay (collapses to small header bar)
+- Draggable overlay (can be repositioned anywhere on screen)
+
+
+### **2. Overlay Customization**
+
+- Adjustable transparency/opacity (30% to 100%)
+- Draggable positioning (click and drag to move)
+- Resizable (500px normal, 300px minimized)
+- Always-on-top z-index for visibility during calls
+
+
+### **3. AI-Powered Suggestions**
+
+- Generate contextual talking points based on conversation context
+- Pre-call setup: Enter who you're meeting, goals, and topics
+- AI generates relevant suggestions and follow-up questions
+- Real-time suggestions displayed in "Say" tab
+- Success/error messaging for generation status
+
+
+### **4. Three-Tab Interface**
+
+**Tab 1: "Say" (Suggestions)**
+
+- Displays AI-generated talking points
+- Shows follow-up questions
+- Scrollable list of suggestions
+- Each suggestion in its own card for easy reading
+
+
+**Tab 2: "People" (Person Search)**
+
+- Search for person by name
+- Displays person profile with:
+
+- Name, title, company
+- LinkedIn profile link
+- Last meeting date
+- Topics discussed previously
+- Promises made
+- Company information (industry, size, recent news)
+
+
+
+- Real-time person search via API
+
+
+**Tab 3: "Notes" (Quick Notes)**
+
+- Free-form text area for taking notes during calls
+- Persistent notes throughout the call
+- Quick access for jotting down important points
+
+
+### **5. Call Timer**
+
+- Start/stop call timer
+- Displays elapsed time in MM:SS format
+- Automatically counts up during active calls
+
+
+### **6. Call Checklist**
+
+- Pre-defined checklist items:
+
+- Discuss pricing
+- Address concerns
+- Schedule follow-up
+- Send proposal
+
+
+
+- Toggle checkboxes to mark items complete
+- Visual tracking of call objectives
+
+
+### **7. Knowledge Base (Built-in)**
+
+- Pricing strategy information
+- Product features reference
+- Competitor comparison data
+- Case studies and success stories
+- Quick reference during calls
+
+
+### **8. API Integration**
+
+- `/api/teleprompter/suggestions` - Generates AI suggestions based on context
+- `/api/teleprompter/person-search` - Searches for person profiles
+- Error handling for failed API calls
+
+
+### **9. User Experience Features**
+
+- Mobile-responsive detection
+- Loading states for AI generation
+- Visual feedback (success/error messages)
+- Smooth animations and transitions
+- Intuitive tab navigation
+
+
+The teleprompter is designed to be a comprehensive real-time assistant that provides talking points, person intelligence, note-taking, and call management all in one floating overlay during sales calls.

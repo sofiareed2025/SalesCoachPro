@@ -11,6 +11,8 @@ import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import NewAgent from "@/pages/new-agent";
 import Scenarios from "@/pages/scenarios";
+import InteractiveScenarios from "@/pages/interactive-scenarios";
+import InteractiveScenarioPlayer from "@/pages/interactive-scenario-player";
 import Goals from "@/pages/goals";
 import Journal from "@/pages/journal";
 import Recording from "@/pages/recording";
@@ -62,6 +64,16 @@ function Router() {
       <Route path="/scenarios">
         <AppLayout>
           <Scenarios />
+        </AppLayout>
+      </Route>
+      <Route path="/interactive-scenarios">
+        <AppLayout>
+          <InteractiveScenarios />
+        </AppLayout>
+      </Route>
+      <Route path="/interactive-scenarios/:id">
+        <AppLayout>
+          <InteractiveScenarioPlayer />
         </AppLayout>
       </Route>
       <Route path="/goals">
