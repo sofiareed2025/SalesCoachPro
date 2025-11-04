@@ -205,3 +205,80 @@ export const insertJournalEntrySchema = createInsertSchema(journalEntries).omit(
 
 export type InsertJournalEntry = z.infer<typeof insertJournalEntrySchema>;
 export type JournalEntry = typeof journalEntries.$inferSelect;
+
+// Interactive Scenarios - Branching conversation scenarios with scored responses
+export const interactiveScenarios = pgTable("interactive_scenarios", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  industry: text("industry").notNull(),
+  description: text("description"),
+  maxScore: integer("max_score").notNull().default(2215), // Total possible points
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertInteractiveScenarioSchema = createInsertSchema(interactiveScenarios).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertInteractiveScenario = z.infer<typeof insertInteractiveScenarioSchema>;
+export type InteractiveScenario = typeof interactiveScenarios.$inferSelect;
+
+// Scenario Steps - Each step in the conversation with prospect's statement
+export const scenarioSteps = pgTable("scenario_steps", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  scenarioId: varchar("scenario_id").notNull().references(() => interactiveScenarios.id),
+  stepNumber: integer("step_number").notNull(),
+  prospectStatement: text("prospect_statement").notNull(), // What the prospect says
+  isEndingStep: boolean("is_ending_step").default(false), // True if this step ends the scenario
+  finalOutcome: text("final_outcome"), // What prospect says at the end
+  coachFeedback: text("coach_feedback"), // Personalized feedback for this path
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertScenarioStepSchema = createInsertSchema(scenarioSteps).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertScenarioStep = z.infer<typeof insertScenarioStepSchema>;
+export type ScenarioStep = typeof scenarioSteps.$inferSelect;
+
+// Scenario Choices - Response options at each step
+export const scenarioChoices = pgTable("scenario_choices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  stepId: varchar("step_id").notNull().references(() => scenarioSteps.id),
+  choiceText: text("choice_text").notNull(), // The response option
+  points: integer("points").notNull(), // Points awarded for this choice
+  nextStepId: varchar("next_step_id"), // Which step comes next (null if it ends)
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertScenarioChoiceSchema = createInsertSchema(scenarioChoices).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertScenarioChoice = z.infer<typeof insertScenarioChoiceSchema>;
+export type ScenarioChoice = typeof scenarioChoices.$inferSelect;
+
+// Interactive Scenario Sessions - User progress and results
+export const interactiveScenarioSessions = pgTable("interactive_scenario_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  scenarioId: varchar("scenario_id").notNull().references(() => interactiveScenarios.id),
+  currentStepId: varchar("current_step_id"), // Current position in scenario
+  totalScore: integer("total_score").default(0),
+  pathTaken: jsonb("path_taken"), // Array of choice IDs showing the path
+  completed: boolean("completed").default(false),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertInteractiveScenarioSessionSchema = createInsertSchema(interactiveScenarioSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertInteractiveScenarioSession = z.infer<typeof insertInteractiveScenarioSessionSchema>;
+export type InteractiveScenarioSession = typeof interactiveScenarioSessions.$inferSelect;
