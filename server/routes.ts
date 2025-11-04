@@ -402,8 +402,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(teleprompterSessions.id, id))
         .returning();
       
-      // If saving to journal, create journal entry
-      if (saveToJournal) {
+      // If saving to journal, create journal entry (only if user is logged in)
+      if (saveToJournal && session.userId) {
         const journalContent = `Call with ${session.contactName || "Contact"} (${session.contactCompany || "Company"})
 
 Duration: ${Math.floor((session.callDuration || 0) / 60)} minutes
