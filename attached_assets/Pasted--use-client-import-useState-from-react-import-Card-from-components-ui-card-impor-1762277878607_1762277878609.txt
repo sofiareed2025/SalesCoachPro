@@ -1,0 +1,1681 @@
+"use client"
+
+import { useState } from "react"
+import { Card } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, Filter } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+const objectionData = [
+  {
+    id: "MED-001",
+    category: "Routine Resistance",
+    industry: "Medical / Pharmaceutical",
+    objection: "I prefer to stick with the medications I'm already taking.",
+    buyer_mindset: "Cautious, routine-oriented",
+    nlp_technique: "Rapport building + Reframing",
+    nlp_response:
+      "I completely understand—when something has worked for you, it feels safe to continue. Many patients felt the same until they discovered how small improvements could make their treatment even more effective.",
+    roleplay_prompt:
+      "Warm, reassuring tone. Validate comfort with routine before gently introducing benefits of change.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["routine", "comfort", "change resistance"],
+  },
+  {
+    id: "MED-002",
+    category: "Trust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't trust new drugs; they haven't been around long enough.",
+    buyer_mindset: "Skeptical, risk-averse",
+    nlp_technique: "Validation + Transparency framing",
+    nlp_response:
+      "That's a smart concern. New doesn't always mean risky—each medication undergoes years of testing and strict review to ensure safety before reaching patients.",
+    roleplay_prompt: "Use calm authority and factual tone to reduce fear while affirming caution.",
+    difficulty: 3,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["trust", "new medication", "safety"],
+  },
+  {
+    id: "MED-003",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about side effects.",
+    buyer_mindset: "Fearful, self-protective",
+    nlp_technique: "Empathy + Reframing risk",
+    nlp_response:
+      "That's completely fair—every treatment has potential effects. What matters is weighing those against the benefits and choosing what gives you the best quality of life.",
+    roleplay_prompt: "Soft, empathetic tone. Pause after validation to invite discussion of balance and safety.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Presentation",
+    tags: ["side effects", "safety", "risk"],
+  },
+  {
+    id: "MED-004",
+    category: "Price",
+    industry: "Medical / Pharmaceutical",
+    objection: "My insurance won't cover it.",
+    buyer_mindset: "Frustrated, practical",
+    nlp_technique: "Reframing + Solution orientation",
+    nlp_response:
+      "Insurance coverage can definitely complicate things. Let's look together at options or assistance programs—many patients find affordable solutions once they explore all avenues.",
+    roleplay_prompt: "Helpful, resourceful tone. Focus on partnership in problem-solving.",
+    difficulty: 2,
+    emotion_tone: "Frustrated",
+    sales_stage: "Presentation",
+    tags: ["insurance", "cost", "affordability"],
+  },
+  {
+    id: "MED-005",
+    category: "Alternative Medicine",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'd rather try natural remedies first.",
+    buyer_mindset: "Holistic, independence-seeking",
+    nlp_technique: "Agreement + Integration framing",
+    nlp_response:
+      "It's great that you care about natural approaches. In many cases, modern medicine can complement those methods, creating a plan that honors both science and nature.",
+    roleplay_prompt: "Respectful tone. Match patient's holistic values before integrating clinical support.",
+    difficulty: 2,
+    emotion_tone: "Independent",
+    sales_stage: "Prospecting",
+    tags: ["natural", "holistic", "alternative"],
+  },
+  {
+    id: "MED-006",
+    category: "Need",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't think I need medication; I feel fine now.",
+    buyer_mindset: "Optimistic, short-term focused",
+    nlp_technique: "Future pacing + Education framing",
+    nlp_response:
+      "I'm glad you're feeling good—that's always the goal. The idea behind ongoing treatment is to *keep* you feeling that way by preventing setbacks before they start.",
+    roleplay_prompt: "Positive, upbeat tone. Use future pacing to link present success with continued care.",
+    difficulty: 2,
+    emotion_tone: "Optimistic",
+    sales_stage: "Prospecting",
+    tags: ["prevention", "wellness", "maintenance"],
+  },
+  {
+    id: "MED-007",
+    category: "Past Experience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've tried similar treatments before, and they didn't work.",
+    buyer_mindset: "Discouraged, skeptical",
+    nlp_technique: "Empathy + Reframing past experience",
+    nlp_response:
+      "That must have been frustrating. The difference now may be in the dosage, combination, or timing—small adjustments can completely change results.",
+    roleplay_prompt: "Empathetic tone. Normalize frustration, then instill renewed hope through explanation.",
+    difficulty: 3,
+    emotion_tone: "Discouraged",
+    sales_stage: "Presentation",
+    tags: ["past failure", "skepticism", "hope"],
+  },
+  {
+    id: "MED-008",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm afraid of becoming dependent on medication.",
+    buyer_mindset: "Fearful, autonomy-seeking",
+    nlp_technique: "Reframing + Values alignment",
+    nlp_response:
+      "That's a valid concern—nobody wants to rely on something unnecessarily. The goal here is to support your body's balance so it can eventually sustain itself, not create dependency.",
+    roleplay_prompt: "Gentle reassurance, mirror autonomy values, emphasize empowerment.",
+    difficulty: 3,
+    emotion_tone: "Fearful",
+    sales_stage: "Presentation",
+    tags: ["dependency", "autonomy", "independence"],
+  },
+  {
+    id: "MED-009",
+    category: "Information",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've read some scary things online about this drug.",
+    buyer_mindset: "Anxious, information-driven",
+    nlp_technique: "Validation + Education reframing",
+    nlp_response:
+      "There's a lot of conflicting information online. Let's look at verified clinical data together so you can feel confident about what's fact and what's speculation.",
+    roleplay_prompt: "Friendly, informative tone. Reassure without dismissing online research concerns.",
+    difficulty: 2,
+    emotion_tone: "Anxious",
+    sales_stage: "Presentation",
+    tags: ["online research", "misinformation", "education"],
+  },
+  {
+    id: "MED-010",
+    category: "Administration",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm not comfortable with injections.",
+    buyer_mindset: "Fearful, control-oriented",
+    nlp_technique: "Desensitization + Reframing benefit",
+    nlp_response:
+      "That's a very common feeling. The good news is that the process is quick and often less uncomfortable than expected—and it can deliver faster, more reliable results.",
+    roleplay_prompt: "Calm, light tone. Normalize fear and focus attention on outcome benefits.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Presentation",
+    tags: ["injections", "administration", "comfort"],
+  },
+  {
+    id: "MED-011",
+    category: "Routine",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to take pills every day.",
+    buyer_mindset: "Overwhelmed, resistant to routine",
+    nlp_technique: "Chunking down + Habit reframing",
+    nlp_response:
+      "Totally understandable—it can feel like a lot. What if we look at it as a short daily step toward long-term freedom from symptoms?",
+    roleplay_prompt: "Encouraging tone. Reframe daily medication as empowering routine.",
+    difficulty: 2,
+    emotion_tone: "Overwhelmed",
+    sales_stage: "Presentation",
+    tags: ["daily routine", "compliance", "habit"],
+  },
+  {
+    id: "MED-012",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard this medication causes weight gain.",
+    buyer_mindset: "Image-conscious, worried",
+    nlp_technique: "Validation + Reframing benefit-risk",
+    nlp_response:
+      "That's an understandable worry. Not everyone experiences that side effect, and if it does happen, we can adjust your plan to keep you feeling confident and healthy.",
+    roleplay_prompt: "Reassuring, balanced tone. Combine empathy with confidence in solutions.",
+    difficulty: 2,
+    emotion_tone: "Worried",
+    sales_stage: "Presentation",
+    tags: ["weight gain", "side effects", "body image"],
+  },
+  {
+    id: "MED-013",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to rely on pharmaceuticals when lifestyle changes could help.",
+    buyer_mindset: "Proactive, health-conscious",
+    nlp_technique: "Agreement + Partnership framing",
+    nlp_response:
+      "That's a fantastic mindset. Medication isn't a replacement for healthy habits—it's a partner that can help you make those habits even more effective.",
+    roleplay_prompt: "Supportive, collaborative tone. Align with patient's proactive values.",
+    difficulty: 2,
+    emotion_tone: "Proactive",
+    sales_stage: "Prospecting",
+    tags: ["lifestyle", "holistic", "partnership"],
+  },
+  {
+    id: "MED-014",
+    category: "Price",
+    industry: "Medical / Pharmaceutical",
+    objection: "This drug seems too expensive.",
+    buyer_mindset: "Budget-conscious, skeptical",
+    nlp_technique: "Reframing + Value stacking",
+    nlp_response:
+      "I get that cost matters. The key is seeing it as an investment in long-term wellness—often preventing more costly treatments down the line.",
+    roleplay_prompt: "Confident yet empathetic tone. Reframe price to emphasize future savings.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Presentation",
+    tags: ["cost", "value", "investment"],
+  },
+  {
+    id: "MED-015",
+    category: "Trust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard about lawsuits with this manufacturer.",
+    buyer_mindset: "Suspicious, protective",
+    nlp_technique: "Transparency + Context reframing",
+    nlp_response:
+      "That's a valid concern. It's important to look at the specifics—often the issues were related to a different product or were resolved with updated safety measures.",
+    roleplay_prompt: "Authoritative but calm tone. Provide context to rebuild trust.",
+    difficulty: 3,
+    emotion_tone: "Suspicious",
+    sales_stage: "Prospecting",
+    tags: ["lawsuits", "manufacturer", "trust"],
+  },
+  {
+    id: "MED-016",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't like how it makes me feel.",
+    buyer_mindset: "Discomfort-averse, sensitive",
+    nlp_technique: "Empathy + Solution finding",
+    nlp_response:
+      "I appreciate you sharing that. Let's review your dosage and timing—sometimes even small adjustments can eliminate side effects while keeping the benefits.",
+    roleplay_prompt: "Compassionate tone. Prioritize comfort and collaboration.",
+    difficulty: 2,
+    emotion_tone: "Uncomfortable",
+    sales_stage: "Follow-up",
+    tags: ["discomfort", "side effects", "adjustment"],
+  },
+  {
+    id: "MED-017",
+    category: "Frustration",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm tired of switching medications all the time.",
+    buyer_mindset: "Frustrated, weary",
+    nlp_technique: "Empathy + Future pacing",
+    nlp_response:
+      "That's completely understandable. The goal this time is to find stability so you don't have to keep changing—let's make this the one that truly works for you.",
+    roleplay_prompt: "Calm, encouraging tone. Use steady pacing to project hope and finality.",
+    difficulty: 3,
+    emotion_tone: "Frustrated",
+    sales_stage: "Presentation",
+    tags: ["medication changes", "frustration", "stability"],
+  },
+  {
+    id: "MED-018",
+    category: "Root Cause",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't believe medication can really fix the root cause.",
+    buyer_mindset: "Analytical, skeptical",
+    nlp_technique: "Reframing + Integration",
+    nlp_response:
+      "That's a fair point. Medication doesn't replace healing—it supports the body so you can address root causes more effectively through other therapies or lifestyle changes.",
+    roleplay_prompt: "Respectful tone. Blend logic and empathy to validate analytical mindset.",
+    difficulty: 3,
+    emotion_tone: "Analytical",
+    sales_stage: "Prospecting",
+    tags: ["root cause", "holistic", "support"],
+  },
+  {
+    id: "MED-019",
+    category: "Drug Interactions",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried this drug will conflict with my other prescriptions.",
+    buyer_mindset: "Concerned, detail-oriented",
+    nlp_technique: "Transparency + Assurance",
+    nlp_response:
+      "That's a smart question. We always cross-check for interactions—your safety is top priority, and we'll confirm everything before starting.",
+    roleplay_prompt: "Professional, confident tone. Reinforce competence and care.",
+    difficulty: 2,
+    emotion_tone: "Concerned",
+    sales_stage: "Presentation",
+    tags: ["drug interactions", "safety", "prescriptions"],
+  },
+  {
+    id: "MED-020",
+    category: "Compliance",
+    industry: "Medical / Pharmaceutical",
+    objection: "I can't remember to take my medication on time.",
+    buyer_mindset: "Forgetful, overwhelmed",
+    nlp_technique: "Chunking down + Habit anchoring",
+    nlp_response:
+      "That happens more often than you'd think. Let's set up simple reminders or tie it to a daily habit, like brushing your teeth, so it becomes effortless.",
+    roleplay_prompt: "Light, encouraging tone. Normalize difficulty and offer easy systems.",
+    difficulty: 1,
+    emotion_tone: "Overwhelmed",
+    sales_stage: "Follow-up",
+    tags: ["compliance", "reminders", "habits"],
+  },
+  {
+    id: "MED-021",
+    category: "Industry Distrust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't like how pharmaceutical companies profit from illness.",
+    buyer_mindset: "Distrustful, values-driven",
+    nlp_technique: "Acknowledgment + Reframing intention",
+    nlp_response:
+      "That's an understandable frustration. The goal isn't profit—it's progress. The best way to hold the system accountable is by making informed, health-focused choices for yourself.",
+    roleplay_prompt: "Grounded tone. Acknowledge systemic concern while empowering personal agency.",
+    difficulty: 3,
+    emotion_tone: "Distrustful",
+    sales_stage: "Prospecting",
+    tags: ["industry", "profit", "ethics"],
+  },
+  {
+    id: "MED-022",
+    category: "Allergies",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm allergic to many medications.",
+    buyer_mindset: "Fearful, self-protective",
+    nlp_technique: "Validation + Safety emphasis",
+    nlp_response:
+      "That's definitely something to be careful with. We'll start by reviewing your allergy history and proceed only with options proven safe for you.",
+    roleplay_prompt: "Caring tone. Highlight safety and personalized attention.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["allergies", "safety", "personalization"],
+  },
+  {
+    id: "MED-023",
+    category: "Family Influence",
+    industry: "Medical / Pharmaceutical",
+    objection: "My family doesn't believe in taking medication.",
+    buyer_mindset: "Loyal, influenced by others",
+    nlp_technique: "Rapport + Values alignment",
+    nlp_response:
+      "I respect that your family's opinions matter. At the same time, it's about what keeps *you* healthy—sometimes that means finding a balanced path that honors both perspectives.",
+    roleplay_prompt: "Empathetic tone. Respect cultural/family values while emphasizing self-care.",
+    difficulty: 3,
+    emotion_tone: "Conflicted",
+    sales_stage: "Prospecting",
+    tags: ["family", "cultural", "autonomy"],
+  },
+  {
+    id: "MED-024",
+    category: "Long-term Treatment",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't like the idea of long-term treatment.",
+    buyer_mindset: "Impatient, freedom-seeking",
+    nlp_technique: "Future pacing + Reframing longevity",
+    nlp_response:
+      "I get that—long-term anything can feel restrictive. The point of this treatment is to create stability now so you can enjoy more freedom later without constant setbacks.",
+    roleplay_prompt: "Positive tone. Emphasize future freedom and control.",
+    difficulty: 2,
+    emotion_tone: "Impatient",
+    sales_stage: "Presentation",
+    tags: ["long-term", "commitment", "freedom"],
+  },
+  {
+    id: "MED-025",
+    category: "Understanding",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't understand how this medication actually works.",
+    buyer_mindset: "Curious, analytical",
+    nlp_technique: "Education + Visualization",
+    nlp_response:
+      "Great question! It works by supporting your body's natural processes—think of it like giving your system the tools it needs to restore balance.",
+    roleplay_prompt: "Confident, educator tone. Use simple analogies to explain mechanisms.",
+    difficulty: 1,
+    emotion_tone: "Curious",
+    sales_stage: "Presentation",
+    tags: ["education", "mechanism", "understanding"],
+  },
+  {
+    id: "MED-026",
+    category: "Long-term Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm afraid of long-term side effects.",
+    buyer_mindset: "Cautious, future-focused",
+    nlp_technique: "Validation + Risk-benefit framing",
+    nlp_response:
+      "That's completely understandable. Every treatment is considered carefully—the benefits are weighed against potential risks, and we monitor closely to catch any issues early.",
+    roleplay_prompt: "Calm, reassuring tone. Emphasize vigilance and patient safety.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["long-term", "side effects", "monitoring"],
+  },
+  {
+    id: "MED-027",
+    category: "Effectiveness",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard this medication isn't effective for everyone.",
+    buyer_mindset: "Skeptical, analytical",
+    nlp_technique: "Transparency + Personalization",
+    nlp_response:
+      "You're right—individual responses can vary. That's why we tailor the plan to your specific health profile, and adjust as needed for best outcomes.",
+    roleplay_prompt: "Professional, informative tone. Highlight personalization and adaptability.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Presentation",
+    tags: ["effectiveness", "personalization", "outcomes"],
+  },
+  {
+    id: "MED-028",
+    category: "Identity",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to feel like a patient all the time.",
+    buyer_mindset: "Independence-seeking, identity-conscious",
+    nlp_technique: "Empathy + Reframing perspective",
+    nlp_response:
+      "I understand wanting to maintain your normal life. Medication is just a tool—it doesn't define you, but helps you stay active and healthy on your own terms.",
+    roleplay_prompt: "Warm, empowering tone. Normalize independence while highlighting benefits.",
+    difficulty: 2,
+    emotion_tone: "Independent",
+    sales_stage: "Prospecting",
+    tags: ["identity", "independence", "lifestyle"],
+  },
+  {
+    id: "MED-029",
+    category: "Drug Interactions",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about interactions with my diet or supplements.",
+    buyer_mindset: "Detail-oriented, cautious",
+    nlp_technique: "Education + Assurance",
+    nlp_response:
+      "That's a very valid point. We can review all your current supplements and diet to ensure compatibility and maintain safety.",
+    roleplay_prompt: "Professional, methodical tone. Emphasize thoroughness and caution.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["interactions", "diet", "supplements"],
+  },
+  {
+    id: "MED-030",
+    category: "Mental Health",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard medications like this can affect mental health.",
+    buyer_mindset: "Anxious, careful",
+    nlp_technique: "Empathy + Reframing monitoring",
+    nlp_response:
+      "That concern is valid. We monitor both physical and mental health closely to ensure any changes are addressed quickly and effectively.",
+    roleplay_prompt: "Gentle, attentive tone. Focus on holistic monitoring and care.",
+    difficulty: 3,
+    emotion_tone: "Anxious",
+    sales_stage: "Presentation",
+    tags: ["mental health", "monitoring", "holistic"],
+  },
+  {
+    id: "MED-031",
+    category: "Autonomy",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to be dependent on a doctor for my treatment.",
+    buyer_mindset: "Autonomous, self-reliant",
+    nlp_technique: "Empowerment + Partnership framing",
+    nlp_response:
+      "It makes sense to value independence. Our approach is collaborative—you'll always understand your treatment plan and be an active participant in your care.",
+    roleplay_prompt: "Confident, collaborative tone. Emphasize patient empowerment.",
+    difficulty: 2,
+    emotion_tone: "Independent",
+    sales_stage: "Prospecting",
+    tags: ["autonomy", "collaboration", "empowerment"],
+  },
+  {
+    id: "MED-032",
+    category: "Price",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about the cost of ongoing treatment.",
+    buyer_mindset: "Budget-conscious, practical",
+    nlp_technique: "Reframing + Assistance options",
+    nlp_response:
+      "That's a valid concern. Let's explore coverage, programs, and flexible options that make treatment manageable without compromising results.",
+    roleplay_prompt: "Supportive, solutions-oriented tone. Emphasize practical options.",
+    difficulty: 2,
+    emotion_tone: "Practical",
+    sales_stage: "Presentation",
+    tags: ["cost", "affordability", "programs"],
+  },
+  {
+    id: "MED-033",
+    category: "Allergies",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've had allergic reactions before and worry it might happen again.",
+    buyer_mindset: "Fearful, cautious",
+    nlp_technique: "Validation + Safety emphasis",
+    nlp_response:
+      "I completely understand. We'll carefully review your history and proceed with treatments that are proven safe for you, minimizing any risk.",
+    roleplay_prompt: "Caring, meticulous tone. Prioritize reassurance and safety.",
+    difficulty: 2,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["allergies", "safety", "history"],
+  },
+  {
+    id: "MED-034",
+    category: "Identity",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want medication to change my personality or mood.",
+    buyer_mindset: "Identity-conscious, sensitive",
+    nlp_technique: "Empathy + Education",
+    nlp_response:
+      "That's understandable. Most medications are designed to support your health without altering who you are. We can monitor and adjust if any mood changes occur.",
+    roleplay_prompt: "Gentle, informative tone. Reassure patient autonomy and identity.",
+    difficulty: 2,
+    emotion_tone: "Sensitive",
+    sales_stage: "Presentation",
+    tags: ["personality", "mood", "identity"],
+  },
+  {
+    id: "MED-035",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about long-term dependency on this medication.",
+    buyer_mindset: "Anxious, independence-seeking",
+    nlp_technique: "Reframing + Future pacing",
+    nlp_response:
+      "That's a valid concern. Our goal is to use medication as a support, with clear plans for reducing or stopping when appropriate, keeping you in control.",
+    roleplay_prompt: "Reassuring, structured tone. Focus on autonomy and planned support.",
+    difficulty: 3,
+    emotion_tone: "Anxious",
+    sales_stage: "Presentation",
+    tags: ["dependency", "control", "planning"],
+  },
+  {
+    id: "MED-036",
+    category: "Information",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've read negative reviews online about this treatment.",
+    buyer_mindset: "Information-driven, skeptical",
+    nlp_technique: "Validation + Evidence-based reframing",
+    nlp_response:
+      "That's a smart approach. Online reviews can be misleading—let's focus on peer-reviewed studies and clinical data to make an informed decision.",
+    roleplay_prompt: "Analytical, confident tone. Emphasize facts over anecdotal opinions.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["online reviews", "evidence", "research"],
+  },
+  {
+    id: "MED-037",
+    category: "Routine",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to add more pills to my routine.",
+    buyer_mindset: "Overwhelmed, routine-resistant",
+    nlp_technique: "Chunking down + Habit reframing",
+    nlp_response:
+      "I understand—it can feel like a lot. Let's explore timing and simplification strategies so taking this medication fits smoothly into your day.",
+    roleplay_prompt: "Supportive, practical tone. Focus on ease and habit integration.",
+    difficulty: 2,
+    emotion_tone: "Overwhelmed",
+    sales_stage: "Presentation",
+    tags: ["routine", "pills", "simplification"],
+  },
+  {
+    id: "MED-038",
+    category: "Organ Health",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about potential liver or kidney impact.",
+    buyer_mindset: "Health-conscious, cautious",
+    nlp_technique: "Education + Monitoring reassurance",
+    nlp_response:
+      "That's an important consideration. We monitor organ function regularly to ensure your body stays safe throughout treatment.",
+    roleplay_prompt: "Professional, calm tone. Emphasize medical oversight and protection.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["liver", "kidney", "monitoring"],
+  },
+  {
+    id: "MED-039",
+    category: "Need",
+    industry: "Medical / Pharmaceutical",
+    objection: "I feel better now; why should I take it?",
+    buyer_mindset: "Optimistic, short-term focused",
+    nlp_technique: "Future pacing + Prevention framing",
+    nlp_response:
+      "It's wonderful that you feel good. The treatment is meant to keep you feeling that way and prevent future setbacks before they happen.",
+    roleplay_prompt: "Positive, forward-looking tone. Emphasize proactive health maintenance.",
+    difficulty: 2,
+    emotion_tone: "Optimistic",
+    sales_stage: "Prospecting",
+    tags: ["prevention", "wellness", "maintenance"],
+  },
+  {
+    id: "MED-040",
+    category: "Compliance",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've had trouble adhering to medications in the past.",
+    buyer_mindset: "Forgetful, self-conscious",
+    nlp_technique: "Chunking down + System support",
+    nlp_response:
+      "That happens often. We can set up reminders, packaging, or tracking methods that make it simpler to stay consistent.",
+    roleplay_prompt: "Supportive, practical tone. Normalize challenges and provide easy solutions.",
+    difficulty: 2,
+    emotion_tone: "Self-conscious",
+    sales_stage: "Follow-up",
+    tags: ["adherence", "reminders", "systems"],
+  },
+  {
+    id: "MED-041",
+    category: "Administration",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't like swallowing pills.",
+    buyer_mindset: "Discomfort-averse, sensitive",
+    nlp_technique: "Alternative framing + Reassurance",
+    nlp_response:
+      "Many patients feel the same way. There are liquid or chewable alternatives that deliver the same results comfortably.",
+    roleplay_prompt: "Empathetic, reassuring tone. Highlight simple alternatives.",
+    difficulty: 1,
+    emotion_tone: "Uncomfortable",
+    sales_stage: "Presentation",
+    tags: ["pills", "alternatives", "comfort"],
+  },
+  {
+    id: "MED-042",
+    category: "Drug Interactions",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about interactions with alcohol or caffeine.",
+    buyer_mindset: "Detail-focused, cautious",
+    nlp_technique: "Education + Transparency",
+    nlp_response:
+      "That's wise to consider. We can review your lifestyle habits and provide guidance to avoid any unwanted interactions safely.",
+    roleplay_prompt: "Professional, informative tone. Emphasize clear instructions and safety.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["alcohol", "caffeine", "interactions"],
+  },
+  {
+    id: "MED-043",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried this treatment will interfere with my work or lifestyle.",
+    buyer_mindset: "Independent, pragmatic",
+    nlp_technique: "Empathy + Lifestyle integration",
+    nlp_response:
+      "Absolutely understandable. We can plan treatment schedules that align with your daily routine so it doesn't disrupt your life.",
+    roleplay_prompt: "Supportive, flexible tone. Focus on convenience and lifestyle fit.",
+    difficulty: 2,
+    emotion_tone: "Pragmatic",
+    sales_stage: "Presentation",
+    tags: ["lifestyle", "work", "convenience"],
+  },
+  {
+    id: "MED-044",
+    category: "Trust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't trust pharmaceutical companies.",
+    buyer_mindset: "Skeptical, cautious",
+    nlp_technique: "Transparency + Evidence-based assurance",
+    nlp_response:
+      "Your caution is reasonable. Let's focus on peer-reviewed research and your personal health data rather than company claims alone.",
+    roleplay_prompt: "Calm, fact-focused tone. Emphasize independent verification.",
+    difficulty: 3,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["trust", "pharmaceutical", "research"],
+  },
+  {
+    id: "MED-045",
+    category: "Alternative Medicine",
+    industry: "Medical / Pharmaceutical",
+    objection: "I prefer natural remedies over medications.",
+    buyer_mindset: "Holistic, alternative-focused",
+    nlp_technique: "Respect + Integration",
+    nlp_response:
+      "Natural approaches have their place. We can explore combining safe natural remedies with medical treatment for optimal results.",
+    roleplay_prompt: "Respectful, integrative tone. Validate natural approaches while emphasizing safety.",
+    difficulty: 2,
+    emotion_tone: "Holistic",
+    sales_stage: "Prospecting",
+    tags: ["natural", "holistic", "integration"],
+  },
+  {
+    id: "MED-046",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've read that side effects can be worse than the condition.",
+    buyer_mindset: "Risk-averse, skeptical",
+    nlp_technique: "Evidence-based reassurance + Contextualization",
+    nlp_response:
+      "That's a common concern. Most patients experience mild side effects, and serious ones are rare. We monitor closely to prevent complications.",
+    roleplay_prompt: "Reassuring, informative tone. Use real-world context and monitoring protocols.",
+    difficulty: 2,
+    emotion_tone: "Risk-averse",
+    sales_stage: "Presentation",
+    tags: ["side effects", "risk", "monitoring"],
+  },
+  {
+    id: "MED-047",
+    category: "Decision Overload",
+    industry: "Medical / Pharmaceutical",
+    objection: "I feel overwhelmed by all the treatment options.",
+    buyer_mindset: "Anxious, indecisive",
+    nlp_technique: "Simplification + Prioritization",
+    nlp_response:
+      "It's normal to feel that way. Let's break options into manageable steps and focus on what's most effective and relevant for you.",
+    roleplay_prompt: "Calm, guiding tone. Focus on clarity and stepwise decision-making.",
+    difficulty: 2,
+    emotion_tone: "Anxious",
+    sales_stage: "Prospecting",
+    tags: ["overwhelmed", "options", "decision-making"],
+  },
+  {
+    id: "MED-048",
+    category: "Family Influence",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want my family to worry about me taking medications.",
+    buyer_mindset: "Protective, family-conscious",
+    nlp_technique: "Empathy + Normalization",
+    nlp_response:
+      "It's thoughtful to consider your family. Many treatments are simple and unobtrusive, and we can help minimize any concerns.",
+    roleplay_prompt: "Reassuring, empathetic tone. Emphasize minimal disruption to family life.",
+    difficulty: 2,
+    emotion_tone: "Protective",
+    sales_stage: "Prospecting",
+    tags: ["family", "worry", "normalization"],
+  },
+  {
+    id: "MED-049",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about feeling fatigued or less energetic.",
+    buyer_mindset: "Active, lifestyle-conscious",
+    nlp_technique: "Validation + Outcome framing",
+    nlp_response:
+      "Many patients worry about that. The goal is to maintain or even improve energy while managing the condition safely.",
+    roleplay_prompt: "Supportive, energetic tone. Highlight health maintenance and lifestyle compatibility.",
+    difficulty: 2,
+    emotion_tone: "Active",
+    sales_stage: "Presentation",
+    tags: ["fatigue", "energy", "lifestyle"],
+  },
+  {
+    id: "MED-050",
+    category: "Long-term Treatment",
+    industry: "Medical / Pharmaceutical",
+    objection: "I worry that stopping treatment later will be difficult.",
+    buyer_mindset: "Forward-thinking, cautious",
+    nlp_technique: "Future pacing + Planning",
+    nlp_response:
+      "It's good to think ahead. We create a clear taper or transition plan so stopping or adjusting medication is safe and manageable.",
+    roleplay_prompt: "Calm, structured tone. Focus on planned transitions and patient control.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["stopping", "transition", "planning"],
+  },
+  {
+    id: "MED-051",
+    category: "Trust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've had trouble trusting medical advice in the past.",
+    buyer_mindset: "Skeptical, cautious",
+    nlp_technique: "Empathy + Trust building",
+    nlp_response:
+      "That's completely understandable. We focus on clear explanations, evidence-based guidance, and making sure you feel informed and in control.",
+    roleplay_prompt: "Warm, patient tone. Emphasize transparency and collaboration.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["trust", "transparency", "collaboration"],
+  },
+  {
+    id: "MED-052",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to rely on medication for life.",
+    buyer_mindset: "Autonomy-focused, forward-thinking",
+    nlp_technique: "Reframing + Goal-oriented planning",
+    nlp_response:
+      "It's reasonable to want independence. Treatment is designed to support you temporarily or until we can manage the condition through lifestyle or other approaches.",
+    roleplay_prompt: "Empowering, reassuring tone. Emphasize patient control and temporary support.",
+    difficulty: 2,
+    emotion_tone: "Autonomous",
+    sales_stage: "Presentation",
+    tags: ["dependency", "independence", "temporary"],
+  },
+  {
+    id: "MED-053",
+    category: "Administration",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm afraid of needles or injections.",
+    buyer_mindset: "Anxious, discomfort-averse",
+    nlp_technique: "Validation + Desensitization framing",
+    nlp_response:
+      "Many people feel the same. We can use techniques to minimize discomfort and anxiety, and ensure a smooth experience.",
+    roleplay_prompt: "Calm, gentle tone. Emphasize comfort and reassurance.",
+    difficulty: 2,
+    emotion_tone: "Anxious",
+    sales_stage: "Presentation",
+    tags: ["needles", "injections", "comfort"],
+  },
+  {
+    id: "MED-054",
+    category: "Convenience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want frequent doctor visits.",
+    buyer_mindset: "Busy, convenience-oriented",
+    nlp_technique: "Empathy + Convenience framing",
+    nlp_response:
+      "I understand. We can create a plan that minimizes visits while ensuring you stay safe and monitored.",
+    roleplay_prompt: "Respectful, solutions-focused tone. Highlight convenience and efficiency.",
+    difficulty: 2,
+    emotion_tone: "Busy",
+    sales_stage: "Presentation",
+    tags: ["convenience", "visits", "efficiency"],
+  },
+  {
+    id: "MED-055",
+    category: "Privacy",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about privacy and sharing my medical information.",
+    buyer_mindset: "Cautious, privacy-conscious",
+    nlp_technique: "Validation + Transparency framing",
+    nlp_response:
+      "Your privacy is important. All information is confidential, and we follow strict guidelines to keep your data secure.",
+    roleplay_prompt: "Professional, calm tone. Emphasize confidentiality and trust.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Prospecting",
+    tags: ["privacy", "confidentiality", "security"],
+  },
+  {
+    id: "MED-056",
+    category: "Trust",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard treatments like this are overprescribed.",
+    buyer_mindset: "Skeptical, informed",
+    nlp_technique: "Education + Evidence-based reframing",
+    nlp_response:
+      "It's true some medications are overused. We focus on necessity, individualized assessment, and clear criteria for treatment.",
+    roleplay_prompt: "Analytical, confident tone. Highlight personalized care and evidence.",
+    difficulty: 3,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["overprescribed", "personalized", "evidence"],
+  },
+  {
+    id: "MED-057",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want side effects to interfere with my sleep.",
+    buyer_mindset: "Lifestyle-conscious, cautious",
+    nlp_technique: "Empathy + Mitigation planning",
+    nlp_response:
+      "That's a valid concern. We can adjust timing or dosage to minimize sleep disruption and monitor closely.",
+    roleplay_prompt: "Calm, attentive tone. Emphasize solutions and quality of life.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["sleep", "side effects", "quality of life"],
+  },
+  {
+    id: "MED-058",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about gaining weight from this treatment.",
+    buyer_mindset: "Body-conscious, cautious",
+    nlp_technique: "Validation + Lifestyle integration",
+    nlp_response:
+      "Many patients share that concern. We monitor effects and provide guidance on nutrition and activity to maintain balance.",
+    roleplay_prompt: "Supportive, professional tone. Emphasize proactive management.",
+    difficulty: 2,
+    emotion_tone: "Body-conscious",
+    sales_stage: "Presentation",
+    tags: ["weight gain", "nutrition", "lifestyle"],
+  },
+  {
+    id: "MED-059",
+    category: "Effectiveness",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned that it won't work for my age group.",
+    buyer_mindset: "Age-conscious, skeptical",
+    nlp_technique: "Evidence-based reframing + Personalization",
+    nlp_response:
+      "That's a valid concern. Clinical data shows effectiveness across age groups, and we tailor the treatment specifically to your profile.",
+    roleplay_prompt: "Confident, informative tone. Emphasize personalization and evidence.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Presentation",
+    tags: ["age", "effectiveness", "personalization"],
+  },
+  {
+    id: "MED-060",
+    category: "Information",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard horror stories from other patients.",
+    buyer_mindset: "Anxious, influenced by anecdotes",
+    nlp_technique: "Empathy + Reframing anecdotal bias",
+    nlp_response:
+      "Stories can be alarming, but every patient is unique. We focus on evidence, monitoring, and personalized care to ensure safety.",
+    roleplay_prompt: "Calm, reassuring tone. Normalize individual differences and focus on facts.",
+    difficulty: 2,
+    emotion_tone: "Anxious",
+    sales_stage: "Prospecting",
+    tags: ["anecdotes", "stories", "evidence"],
+  },
+  {
+    id: "MED-061",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about the treatment affecting my cognitive abilities.",
+    buyer_mindset: "Cognitive-focused, cautious",
+    nlp_technique: "Education + Monitoring",
+    nlp_response:
+      "That's an important consideration. We track cognitive effects and can adjust or change the treatment to protect mental sharpness.",
+    roleplay_prompt: "Professional, attentive tone. Highlight monitoring and safety.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["cognitive", "mental clarity", "monitoring"],
+  },
+  {
+    id: "MED-062",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to experience withdrawal symptoms later.",
+    buyer_mindset: "Anxious, future-focused",
+    nlp_technique: "Future pacing + Safe tapering",
+    nlp_response:
+      "That's a common concern. We can design a careful taper plan to minimize withdrawal effects and keep you comfortable.",
+    roleplay_prompt: "Calm, structured tone. Emphasize safety and planning.",
+    difficulty: 3,
+    emotion_tone: "Anxious",
+    sales_stage: "Presentation",
+    tags: ["withdrawal", "tapering", "safety"],
+  },
+  {
+    id: "MED-063",
+    category: "Past Experience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've had bad reactions to similar treatments before.",
+    buyer_mindset: "Fearful, cautious",
+    nlp_technique: "Validation + Individual assessment",
+    nlp_response: "I completely understand. We'll review your history and choose options specifically safe for you.",
+    roleplay_prompt: "Attentive, reassuring tone. Highlight personalized safety.",
+    difficulty: 3,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["past reactions", "safety", "personalization"],
+  },
+  {
+    id: "MED-064",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried it will interfere with my exercise routine.",
+    buyer_mindset: "Active, health-conscious",
+    nlp_technique: "Empathy + Integration framing",
+    nlp_response:
+      "That's understandable. Most patients maintain their routines, and we can schedule or adjust treatment to support your activity.",
+    roleplay_prompt: "Encouraging, practical tone. Emphasize lifestyle compatibility.",
+    difficulty: 2,
+    emotion_tone: "Active",
+    sales_stage: "Presentation",
+    tags: ["exercise", "lifestyle", "activity"],
+  },
+  {
+    id: "MED-065",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to feel drowsy during the day.",
+    buyer_mindset: "Energy-conscious, cautious",
+    nlp_technique: "Validation + Timing adjustments",
+    nlp_response:
+      "That makes sense. We can optimize dosage and timing to reduce daytime drowsiness while maintaining effectiveness.",
+    roleplay_prompt: "Professional, practical tone. Focus on maintaining alertness.",
+    difficulty: 2,
+    emotion_tone: "Energy-conscious",
+    sales_stage: "Presentation",
+    tags: ["drowsiness", "energy", "timing"],
+  },
+  {
+    id: "MED-066",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about long-term dependency on this treatment.",
+    buyer_mindset: "Future-conscious, cautious",
+    nlp_technique: "Reframing + Transition planning",
+    nlp_response:
+      "It's wise to consider. We have clear plans to taper or transition off treatment safely when appropriate.",
+    roleplay_prompt: "Structured, reassuring tone. Emphasize patient control.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["dependency", "transition", "control"],
+  },
+  {
+    id: "MED-067",
+    category: "Information",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard it's hard to find accurate information about this medication.",
+    buyer_mindset: "Information-focused, skeptical",
+    nlp_technique: "Transparency + Evidence sharing",
+    nlp_response:
+      "That's true for many sources. We provide verified, evidence-based information so you can make confident decisions.",
+    roleplay_prompt: "Professional, informative tone. Focus on credible knowledge.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["information", "evidence", "credibility"],
+  },
+  {
+    id: "MED-068",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to disrupt my family schedule.",
+    buyer_mindset: "Family-focused, considerate",
+    nlp_technique: "Empathy + Lifestyle integration",
+    nlp_response: "Absolutely. We can plan treatment around your schedule to minimize any disruption to family life.",
+    roleplay_prompt: "Supportive, flexible tone. Highlight convenience and family care.",
+    difficulty: 2,
+    emotion_tone: "Family-focused",
+    sales_stage: "Presentation",
+    tags: ["family", "schedule", "convenience"],
+  },
+  {
+    id: "MED-069",
+    category: "Mental Health",
+    industry: "Medical / Pharmaceutical",
+    objection: "I worry it will affect my mood or mental clarity.",
+    buyer_mindset: "Mind-conscious, cautious",
+    nlp_technique: "Monitoring + Reassurance",
+    nlp_response:
+      "That's a valid concern. We monitor closely and adjust treatment to maintain mental clarity and emotional balance.",
+    roleplay_prompt: "Gentle, attentive tone. Focus on cognitive and emotional safety.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["mood", "mental clarity", "monitoring"],
+  },
+  {
+    id: "MED-070",
+    category: "Drug Interactions",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about interactions with over-the-counter medications.",
+    buyer_mindset: "Detail-conscious, cautious",
+    nlp_technique: "Education + Safety review",
+    nlp_response: "Smart thinking. We'll review all OTC medications to prevent interactions and ensure safe use.",
+    roleplay_prompt: "Professional, precise tone. Emphasize safety and clarity.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["OTC", "interactions", "safety"],
+  },
+  {
+    id: "MED-071",
+    category: "Past Experience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've tried similar treatments and they didn't work.",
+    buyer_mindset: "Frustrated, skeptical",
+    nlp_technique: "Empathy + Personalization",
+    nlp_response:
+      "It's understandable to feel that way. This plan is tailored specifically to your health profile for better effectiveness.",
+    roleplay_prompt: "Reassuring, confident tone. Highlight personalization and renewed approach.",
+    difficulty: 3,
+    emotion_tone: "Frustrated",
+    sales_stage: "Presentation",
+    tags: ["past failure", "personalization", "effectiveness"],
+  },
+  {
+    id: "MED-072",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about potential gastrointestinal side effects.",
+    buyer_mindset: "Health-conscious, cautious",
+    nlp_technique: "Validation + Mitigation strategies",
+    nlp_response:
+      "That's a valid point. We can monitor and adjust treatment or provide supportive strategies to reduce GI discomfort.",
+    roleplay_prompt: "Professional, caring tone. Emphasize proactive management.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["gastrointestinal", "GI", "side effects"],
+  },
+  {
+    id: "MED-073",
+    category: "Long-term Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm afraid of long-term unknown risks.",
+    buyer_mindset: "Future-focused, cautious",
+    nlp_technique: "Evidence-based reassurance + Monitoring",
+    nlp_response:
+      "It's reasonable to think ahead. Continuous monitoring and research-backed approaches help minimize unknown risks.",
+    roleplay_prompt: "Calm, authoritative tone. Highlight vigilance and research-based safety.",
+    difficulty: 3,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["long-term", "unknown risks", "monitoring"],
+  },
+  {
+    id: "MED-074",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want treatment to interfere with my social life.",
+    buyer_mindset: "Socially-active, lifestyle-conscious",
+    nlp_technique: "Empathy + Integration framing",
+    nlp_response:
+      "Completely understandable. We plan treatments so your social routines remain uninterrupted as much as possible.",
+    roleplay_prompt: "Friendly, accommodating tone. Focus on lifestyle alignment.",
+    difficulty: 2,
+    emotion_tone: "Social",
+    sales_stage: "Presentation",
+    tags: ["social life", "lifestyle", "convenience"],
+  },
+  {
+    id: "MED-075",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard treatments can be addictive.",
+    buyer_mindset: "Cautious, risk-averse",
+    nlp_technique: "Education + Reassurance",
+    nlp_response:
+      "That concern is valid. This treatment is non-addictive, and we monitor adherence and safety closely.",
+    roleplay_prompt: "Reassuring, informative tone. Emphasize non-addictive nature and supervision.",
+    difficulty: 2,
+    emotion_tone: "Cautious",
+    sales_stage: "Presentation",
+    tags: ["addiction", "dependency", "safety"],
+  },
+  // MED-076 through MED-100
+  {
+    id: "MED-076",
+    category: "Price",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about the cost of ongoing treatment.",
+    buyer_mindset: "Budget-conscious, cautious",
+    nlp_technique: "Value framing + Cost-benefit analysis",
+    nlp_response:
+      "That's a valid concern. We focus on long-term benefits and explore options to make treatment affordable without compromising care.",
+    roleplay_prompt: "Empathetic, practical tone. Emphasize value and affordability options.",
+    difficulty: 2,
+    emotion_tone: "Budget-conscious",
+    sales_stage: "Presentation",
+    tags: ["cost", "affordability", "value"],
+  },
+  {
+    id: "MED-077",
+    category: "Alternative Medicine",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to rely on a single type of therapy.",
+    buyer_mindset: "Holistic, cautious",
+    nlp_technique: "Reframing + Multi-modal planning",
+    nlp_response:
+      "That's reasonable. We often combine approaches to maximize effectiveness while maintaining flexibility.",
+    roleplay_prompt: "Confident, informative tone. Emphasize versatility and personalization.",
+    difficulty: 2,
+    emotion_tone: "Holistic",
+    sales_stage: "Presentation",
+    tags: ["multi-modal", "flexibility", "holistic"],
+  },
+  {
+    id: "MED-078",
+    category: "Allergies",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about allergic reactions.",
+    buyer_mindset: "Safety-conscious, cautious",
+    nlp_technique: "Validation + Safety assurance",
+    nlp_response: "Absolutely. We screen for allergies carefully and monitor closely to prevent any adverse reactions.",
+    roleplay_prompt: "Calm, attentive tone. Emphasize safety and proactive monitoring.",
+    difficulty: 2,
+    emotion_tone: "Safety-conscious",
+    sales_stage: "Prospecting",
+    tags: ["allergies", "safety", "monitoring"],
+  },
+  {
+    id: "MED-079",
+    category: "Effectiveness",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm hesitant because I don't feel immediate results.",
+    buyer_mindset: "Impatient, results-oriented",
+    nlp_technique: "Future pacing + Progress tracking",
+    nlp_response:
+      "That's understandable. We set clear milestones and track progress so you can see improvements step by step.",
+    roleplay_prompt: "Encouraging, structured tone. Highlight measurable progress.",
+    difficulty: 2,
+    emotion_tone: "Impatient",
+    sales_stage: "Presentation",
+    tags: ["results", "progress", "milestones"],
+  },
+  {
+    id: "MED-080",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to change my diet or lifestyle drastically.",
+    buyer_mindset: "Comfort-focused, cautious",
+    nlp_technique: "Empathy + Incremental change framing",
+    nlp_response:
+      "Completely understandable. Small, manageable adjustments often make a big difference without disrupting your routine.",
+    roleplay_prompt: "Gentle, supportive tone. Emphasize small, realistic changes.",
+    difficulty: 2,
+    emotion_tone: "Comfort-focused",
+    sales_stage: "Presentation",
+    tags: ["lifestyle", "diet", "incremental"],
+  },
+  {
+    id: "MED-081",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about developing resistance to medication.",
+    buyer_mindset: "Health-conscious, cautious",
+    nlp_technique: "Education + Monitoring",
+    nlp_response:
+      "That's a valid concern. We monitor carefully and adjust treatments to prevent resistance and maintain effectiveness.",
+    roleplay_prompt: "Professional, reassuring tone. Emphasize proactive monitoring.",
+    difficulty: 3,
+    emotion_tone: "Health-conscious",
+    sales_stage: "Presentation",
+    tags: ["resistance", "monitoring", "effectiveness"],
+  },
+  {
+    id: "MED-082",
+    category: "Convenience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want my treatment to conflict with my work schedule.",
+    buyer_mindset: "Career-focused, convenience-oriented",
+    nlp_technique: "Empathy + Flexible scheduling",
+    nlp_response: "Absolutely. We tailor appointment times and treatment plans around your work commitments.",
+    roleplay_prompt: "Practical, accommodating tone. Highlight flexibility and convenience.",
+    difficulty: 2,
+    emotion_tone: "Career-focused",
+    sales_stage: "Presentation",
+    tags: ["work", "schedule", "flexibility"],
+  },
+  {
+    id: "MED-083",
+    category: "Organ Health",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about long-term organ damage.",
+    buyer_mindset: "Health-conscious, cautious",
+    nlp_technique: "Evidence-based reassurance + Monitoring",
+    nlp_response:
+      "That's an important concern. We monitor organ function and adjust treatments to ensure long-term safety.",
+    roleplay_prompt: "Professional, calm tone. Emphasize safety and ongoing evaluation.",
+    difficulty: 3,
+    emotion_tone: "Health-conscious",
+    sales_stage: "Presentation",
+    tags: ["organ health", "long-term", "monitoring"],
+  },
+  {
+    id: "MED-084",
+    category: "Past Experience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've had inconsistent results with similar treatments.",
+    buyer_mindset: "Frustrated, skeptical",
+    nlp_technique: "Empathy + Personalization",
+    nlp_response:
+      "I understand your frustration. This plan is customized to your health profile to maximize consistent results.",
+    roleplay_prompt: "Reassuring, confident tone. Highlight personalized approach.",
+    difficulty: 3,
+    emotion_tone: "Frustrated",
+    sales_stage: "Presentation",
+    tags: ["inconsistent", "personalization", "results"],
+  },
+  {
+    id: "MED-085",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about my immune system being compromised.",
+    buyer_mindset: "Safety-conscious, cautious",
+    nlp_technique: "Education + Monitoring",
+    nlp_response:
+      "That's a valid concern. We monitor immune function closely and choose treatments that support your overall health.",
+    roleplay_prompt: "Calm, professional tone. Emphasize safety and immune support.",
+    difficulty: 3,
+    emotion_tone: "Safety-conscious",
+    sales_stage: "Presentation",
+    tags: ["immune system", "safety", "monitoring"],
+  },
+  {
+    id: "MED-086",
+    category: "Drug Interactions",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about interactions with my existing prescriptions.",
+    buyer_mindset: "Detail-conscious, cautious",
+    nlp_technique: "Education + Safety review",
+    nlp_response: "Smart consideration. We review all your medications to prevent interactions and ensure safe usage.",
+    roleplay_prompt: "Professional, precise tone. Focus on safety and clarity.",
+    difficulty: 2,
+    emotion_tone: "Detail-conscious",
+    sales_stage: "Presentation",
+    tags: ["interactions", "prescriptions", "safety"],
+  },
+  {
+    id: "MED-087",
+    category: "Autonomy",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to feel dependent on healthcare providers.",
+    buyer_mindset: "Independent, self-reliant",
+    nlp_technique: "Reframing + Empowerment",
+    nlp_response: "That's understandable. Our approach emphasizes education and self-management alongside guidance.",
+    roleplay_prompt: "Empowering, respectful tone. Highlight patient autonomy.",
+    difficulty: 2,
+    emotion_tone: "Independent",
+    sales_stage: "Presentation",
+    tags: ["autonomy", "independence", "self-management"],
+  },
+  {
+    id: "MED-088",
+    category: "Mental Health",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried the treatment will affect my mental health.",
+    buyer_mindset: "Mind-conscious, cautious",
+    nlp_technique: "Monitoring + Reassurance",
+    nlp_response:
+      "That's a valid concern. We monitor mental well-being closely and adjust treatment if any issues arise.",
+    roleplay_prompt: "Gentle, attentive tone. Emphasize proactive mental health support.",
+    difficulty: 3,
+    emotion_tone: "Mind-conscious",
+    sales_stage: "Presentation",
+    tags: ["mental health", "monitoring", "well-being"],
+  },
+  {
+    id: "MED-089",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about travel restrictions due to treatment.",
+    buyer_mindset: "Lifestyle-conscious, practical",
+    nlp_technique: "Empathy + Planning",
+    nlp_response:
+      "Completely understandable. We can plan treatment schedules to accommodate travel without interruption.",
+    roleplay_prompt: "Supportive, practical tone. Emphasize flexibility and lifestyle alignment.",
+    difficulty: 2,
+    emotion_tone: "Lifestyle-conscious",
+    sales_stage: "Presentation",
+    tags: ["travel", "lifestyle", "flexibility"],
+  },
+  {
+    id: "MED-090",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've heard treatments like this can cause fatigue.",
+    buyer_mindset: "Energy-conscious, cautious",
+    nlp_technique: "Validation + Mitigation strategies",
+    nlp_response:
+      "That's true for some. We monitor your energy levels and adjust treatment or timing to minimize fatigue.",
+    roleplay_prompt: "Calm, attentive tone. Focus on comfort and energy management.",
+    difficulty: 2,
+    emotion_tone: "Energy-conscious",
+    sales_stage: "Presentation",
+    tags: ["fatigue", "energy", "mitigation"],
+  },
+  {
+    id: "MED-091",
+    category: "Dependency",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about rebound symptoms when stopping treatment.",
+    buyer_mindset: "Future-conscious, cautious",
+    nlp_technique: "Future pacing + Safe tapering",
+    nlp_response: "A valid concern. We design careful tapering plans to minimize rebound effects and ensure comfort.",
+    roleplay_prompt: "Structured, reassuring tone. Emphasize safety and planning.",
+    difficulty: 3,
+    emotion_tone: "Future-conscious",
+    sales_stage: "Presentation",
+    tags: ["rebound", "tapering", "safety"],
+  },
+  {
+    id: "MED-092",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to feel restricted in my daily activities.",
+    buyer_mindset: "Lifestyle-conscious, autonomy-focused",
+    nlp_technique: "Empathy + Integration framing",
+    nlp_response: "Absolutely. We design treatment plans to fit your lifestyle so you remain active and independent.",
+    roleplay_prompt: "Friendly, accommodating tone. Highlight lifestyle alignment.",
+    difficulty: 2,
+    emotion_tone: "Autonomy-focused",
+    sales_stage: "Presentation",
+    tags: ["activities", "lifestyle", "independence"],
+  },
+  {
+    id: "MED-093",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about how the treatment affects my sleep.",
+    buyer_mindset: "Health-conscious, cautious",
+    nlp_technique: "Monitoring + Adjustment",
+    nlp_response:
+      "That's understandable. We monitor sleep effects and adjust timing or dosage to support restful nights.",
+    roleplay_prompt: "Calm, attentive tone. Emphasize monitoring and comfort.",
+    difficulty: 2,
+    emotion_tone: "Health-conscious",
+    sales_stage: "Presentation",
+    tags: ["sleep", "monitoring", "adjustment"],
+  },
+  {
+    id: "MED-094",
+    category: "Information",
+    industry: "Medical / Pharmaceutical",
+    objection: "I've read conflicting information online.",
+    buyer_mindset: "Skeptical, information-focused",
+    nlp_technique: "Evidence-based education + Guidance",
+    nlp_response:
+      "It's common to see conflicting sources. We provide verified, evidence-based guidance to help you make informed decisions.",
+    roleplay_prompt: "Professional, clear tone. Emphasize credibility and clarity.",
+    difficulty: 2,
+    emotion_tone: "Skeptical",
+    sales_stage: "Prospecting",
+    tags: ["information", "online", "evidence"],
+  },
+  {
+    id: "MED-095",
+    category: "Price",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about long-term financial impact.",
+    buyer_mindset: "Budget-conscious, cautious",
+    nlp_technique: "Value framing + Planning",
+    nlp_response:
+      "That's a valid concern. We plan treatments to maximize health benefits while keeping costs manageable.",
+    roleplay_prompt: "Empathetic, practical tone. Highlight cost-benefit and planning.",
+    difficulty: 2,
+    emotion_tone: "Budget-conscious",
+    sales_stage: "Presentation",
+    tags: ["financial", "cost", "planning"],
+  },
+  {
+    id: "MED-096",
+    category: "Lifestyle",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to interfere with my hobbies.",
+    buyer_mindset: "Lifestyle-conscious, independent",
+    nlp_technique: "Empathy + Integration framing",
+    nlp_response:
+      "Absolutely. We design treatment schedules that allow you to continue hobbies and personal activities.",
+    roleplay_prompt: "Friendly, accommodating tone. Emphasize lifestyle alignment.",
+    difficulty: 2,
+    emotion_tone: "Independent",
+    sales_stage: "Presentation",
+    tags: ["hobbies", "lifestyle", "activities"],
+  },
+  {
+    id: "MED-097",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm concerned about skin reactions or rashes.",
+    buyer_mindset: "Appearance-conscious, cautious",
+    nlp_technique: "Validation + Monitoring",
+    nlp_response: "That's reasonable. We monitor skin reactions and can adjust treatment to minimize any effects.",
+    roleplay_prompt: "Professional, attentive tone. Emphasize monitoring and responsiveness.",
+    difficulty: 2,
+    emotion_tone: "Appearance-conscious",
+    sales_stage: "Presentation",
+    tags: ["skin", "rashes", "monitoring"],
+  },
+  {
+    id: "MED-098",
+    category: "Past Experience",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm hesitant because of negative experiences with similar treatments.",
+    buyer_mindset: "Fearful, skeptical",
+    nlp_technique: "Empathy + Personalization",
+    nlp_response:
+      "I understand your hesitation. This plan is tailored to your history and safety, improving the likelihood of positive outcomes.",
+    roleplay_prompt: "Reassuring, confident tone. Highlight personalization and safety.",
+    difficulty: 3,
+    emotion_tone: "Fearful",
+    sales_stage: "Prospecting",
+    tags: ["past experience", "personalization", "safety"],
+  },
+  {
+    id: "MED-099",
+    category: "Side Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I don't want to feel groggy or disoriented.",
+    buyer_mindset: "Energy-conscious, cautious",
+    nlp_technique: "Monitoring + Adjustment",
+    nlp_response: "That makes sense. We monitor effects and adjust timing or dosage to maintain alertness and clarity.",
+    roleplay_prompt: "Professional, calm tone. Focus on comfort and alertness.",
+    difficulty: 2,
+    emotion_tone: "Energy-conscious",
+    sales_stage: "Presentation",
+    tags: ["groggy", "alertness", "adjustment"],
+  },
+  {
+    id: "MED-100",
+    category: "Long-term Effects",
+    industry: "Medical / Pharmaceutical",
+    objection: "I'm worried about long-term unknown side effects.",
+    buyer_mindset: "Future-conscious, cautious",
+    nlp_technique: "Evidence-based reassurance + Monitoring",
+    nlp_response:
+      "A very valid concern. Continuous monitoring and research-backed approaches help minimize long-term unknown risks.",
+    roleplay_prompt: "Calm, authoritative tone. Highlight vigilance and research-based safety.",
+    difficulty: 3,
+    emotion_tone: "Future-conscious",
+    sales_stage: "Presentation",
+    tags: ["long-term", "unknown", "monitoring"],
+  },
+]
+
+interface MedicalPharmaceuticalObjectionHandlingProps {
+  userData: {
+    email: string
+    name: string
+    industry: string
+  }
+}
+
+export default function MedicalPharmaceuticalObjectionHandling({
+  userData,
+}: MedicalPharmaceuticalObjectionHandlingProps) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("All")
+  const [selectedCategory, setSelectedCategory] = useState<string>("All")
+  const [expandedCard, setExpandedCard] = useState<string | null>(null)
+
+  const difficulties = ["All", ...Array.from(new Set(objectionData.map((item) => String(item.difficulty))))]
+  const categories = ["All", ...Array.from(new Set(objectionData.map((item) => item.category)))]
+
+  const filteredData = objectionData.filter((item) => {
+    const matchesSearch =
+      item.objection.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()))
+
+    const matchesDifficulty = selectedDifficulty === "All" || String(item.difficulty) === selectedDifficulty
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory
+
+    return matchesSearch && matchesDifficulty && matchesCategory
+  })
+
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold mb-2">Medical / Pharmaceutical Objection Handling</h1>
+          <p className="text-sm text-muted-foreground">
+            Master medical and pharmaceutical sales objections with proven NLP response frameworks and roleplay
+            scenarios
+          </p>
+        </div>
+      </div>
+
+      <div className="border-b p-4 bg-background">
+        <div className="max-w-7xl mx-auto space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search objections, categories, or tags..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Difficulty: {selectedDifficulty}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {difficulties.map((difficulty) => (
+                  <DropdownMenuItem key={difficulty} onClick={() => setSelectedDifficulty(difficulty)}>
+                    {difficulty}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 bg-transparent">
+                  <Filter className="h-4 w-4" />
+                  Category: {selectedCategory}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {categories.map((category) => (
+                  <DropdownMenuItem key={category} onClick={() => setSelectedCategory(category)}>
+                    {category}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {(selectedDifficulty !== "All" || selectedCategory !== "All") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSelectedDifficulty("All")
+                  setSelectedCategory("All")
+                }}
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+
+          <div className="text-sm text-muted-foreground">
+            Showing {filteredData.length} of {objectionData.length} scenarios
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-auto p-4">
+        <div className="max-w-7xl mx-auto space-y-4">
+          {filteredData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">No objection scenarios found. Try adjusting your filters.</p>
+            </div>
+          ) : (
+            filteredData.map((item) => (
+              <Card key={item.id} className="p-6">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary">
+                          {item.industry}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-secondary text-secondary-foreground">
+                          Difficulty: {item.difficulty}
+                        </span>
+                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                          {item.category}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-semibold mb-2">{item.objection}</h3>
+                      <p className="text-sm text-muted-foreground">{item.buyer_mindset}</p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setExpandedCard(expandedCard === item.id ? null : item.id)}
+                    >
+                      {expandedCard === item.id ? "Hide Details" : "View Details"}
+                    </Button>
+                  </div>
+
+                  {expandedCard === item.id && (
+                    <div className="space-y-4 pt-4 border-t">
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">NLP Technique</h4>
+                        <p className="text-sm text-muted-foreground">{item.nlp_technique}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">NLP Response</h4>
+                        <p className="text-sm text-muted-foreground">{item.nlp_response}</p>
+                      </div>
+
+                      <div>
+                        <h4 className="text-sm font-semibold mb-2">Roleplay Prompt</h4>
+                        <p className="text-sm text-muted-foreground italic">{item.roleplay_prompt}</p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {item.tags.map((tag) => (
+                          <span key={tag} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
